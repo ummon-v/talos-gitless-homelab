@@ -22,6 +22,9 @@ spec:
       spec:
         interval: 10m
         url: oci://quay.io/jetstack/charts/cert-manager
+        layerSelector:
+          mediaType: "application/vnd.cncf.helm.chart.content.v1.tar+gzip"
+          operation: copy
         ref:
           tag: << inputs.cert_manager_chart.tag >>
     - apiVersion: helm.toolkit.fluxcd.io/v2

@@ -28,6 +28,9 @@ spec:
       spec:
         interval: 10m
         url: oci://ghcr.io/traefik/helm/traefik
+        layerSelector:
+          mediaType: "application/vnd.cncf.helm.chart.content.v1.tar+gzip"
+          operation: copy
         ref:
           tag: << inputs.traefik_chart.tag >>
     - apiVersion: helm.toolkit.fluxcd.io/v2
@@ -49,7 +52,7 @@ spec:
               http:
                 redirections:
                   entryPoint:
-                    to: websecure 
+                    to: websecure
             websecure:
               hostPort: 443
           service:
