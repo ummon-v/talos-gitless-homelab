@@ -3,6 +3,7 @@
 **/Thumbs.db
 
 # SOPS encrypted files
+.sops.yaml
 **/*.enc
 
 # Terraform
