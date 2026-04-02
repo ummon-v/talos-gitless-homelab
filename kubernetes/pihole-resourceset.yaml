@@ -57,7 +57,10 @@ spec:
             annotations:
               cert-manager.io/cluster-issuer: "${cert_issuer}"
             hosts:
-              - pihole.${basedomain}
+              - host: pihole.${basedomain}
+                paths:
+                  - path: /
+                    pathType: Prefix
             tls:
               - hosts:
                   - pihole.${basedomain}
