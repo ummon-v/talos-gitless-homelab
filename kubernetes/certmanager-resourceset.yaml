@@ -33,13 +33,9 @@ spec:
         interval: 30m
         timeout: 20m
         releaseName: cert-manager
-        chart:
-          spec:
-            chart: cert-manager
-            version: << inputs.cert_manager_chart.tag >>
-            sourceRef:
-              kind: HelmRepository
-              name: cert-manager
+        chartRef:
+          kind: OCIRepository
+          name: cert-manager
         install:
           crds: Create
         upgrade:
@@ -47,4 +43,3 @@ spec:
         values:
           crds:
             enabled: true
-            keep: true
