@@ -1,0 +1,64 @@
+apiVersion: fluxcd.controlplane.io/v1
+kind: ResourceSet
+metadata:
+  name: pihole
+  namespace: pihole
+  annotations:
+    fluxcd.controlplane.io/reconcile: "enabled"
+    fluxcd.controlplane.io/reconcileEvery: "30m"
+    fluxcd.controlplane.io/reconcileTimeout: "5m"
+spec:
+  dependsOn:
+    - apiVersion: fluxcd.controlplane.io/v1
+      kind: ResourceSet
+      name: traefik
+      namespace: traefik
+      ready: true
+  inputStrategy:
+    name: Permute
+  inputsFrom:
+    - kind: ResourceSetInputProvider
+      name: pihole-chart
+  resources:
+    - apiVersion: source.toolkit.fluxcd.io/v1
+      kind: OCIRepository
+      metadata:
+        name: pihole
+        namespace: << inputs.pihole_chart.provider.namespace >>
+      spec:
+        interval: 10m
+        url: oci://ghcr.io/helmforgedev/helm/pihole
+        ref:
+          tag: << inputs.pihole_chart.tag >>
+    - apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      metadata:
+        name: pihole
+        namespace: << inputs.pihole_chart.provider.namespace >>
+      spec:
+        interval: 30m
+        timeout: 20m
+        releaseName: pihole
+        chartRef:
+          kind: OCIRepository
+          name: pihole
+        values:
+          adminPassword: "${pihole_password}"
+          DNS1: "1.1.1.1"
+          DNS2: "8.8.8.8"
+          serviceDns:
+            type: NodePort
+            nodePort: 30053
+          serviceWeb:
+            type: ClusterIP
+          ingress:
+            enabled: true
+            ingressClassName: traefik
+            annotations:
+              cert-manager.io/cluster-issuer: "${cert_issuer}"
+            hosts:
+              - pihole.${basedomain}
+            tls:
+              - hosts:
+                  - pihole.${basedomain}
+                secretName: pihole-tls-secret

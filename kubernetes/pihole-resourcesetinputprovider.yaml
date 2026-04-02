@@ -1,0 +1,13 @@
+apiVersion: fluxcd.controlplane.io/v1
+kind: ResourceSetInputProvider
+metadata:
+  name: pihole-chart
+  namespace: pihole
+  annotations:
+    fluxcd.controlplane.io/reconcileEvery: "15m"
+spec:
+  type: OCIArtifactTag
+  url: oci://ghcr.io/helmforgedev/helm/pihole
+  filter:
+    semver: "*"
+    limit: 1

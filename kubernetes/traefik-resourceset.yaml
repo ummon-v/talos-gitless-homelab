@@ -1,0 +1,56 @@
+apiVersion: fluxcd.controlplane.io/v1
+kind: ResourceSet
+metadata:
+  name: traefik
+  namespace: traefik
+  annotations:
+    fluxcd.controlplane.io/reconcile: "enabled"
+    fluxcd.controlplane.io/reconcileEvery: "30m"
+    fluxcd.controlplane.io/reconcileTimeout: "5m"
+spec:
+  dependsOn:
+    - apiVersion: fluxcd.controlplane.io/v1
+      kind: ResourceSet
+      name: cert-manager
+      namespace: cert-manager
+      ready: true
+  inputStrategy:
+    name: Permute
+  inputsFrom:
+    - kind: ResourceSetInputProvider
+      name: traefik-chart
+  resources:
+    - apiVersion: source.toolkit.fluxcd.io/v1
+      kind: OCIRepository
+      metadata:
+        name: traefik
+        namespace: << inputs.traefik_chart.provider.namespace >>
+      spec:
+        interval: 10m
+        url: oci://ghcr.io/traefik/helm/traefik
+        ref:
+          tag: << inputs.traefik_chart.tag >>
+    - apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      metadata:
+        name: traefik
+        namespace: << inputs.traefik_chart.provider.namespace >>
+      spec:
+        interval: 30m
+        timeout: 20m
+        releaseName: traefik
+        chartRef:
+          kind: OCIRepository
+          name: traefik
+        values:
+          ports:
+            web:
+              hostPort: 80
+              http:
+                redirections:
+                  entryPoint:
+                    to: websecure 
+            websecure:
+              hostPort: 443
+          service:
+            type: ClusterIP

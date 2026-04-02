@@ -1,0 +1,50 @@
+apiVersion: fluxcd.controlplane.io/v1
+kind: ResourceSet
+metadata:
+  name: cert-manager
+  namespace: cert-manager
+  annotations:
+    fluxcd.controlplane.io/reconcile: "enabled"
+    fluxcd.controlplane.io/reconcileEvery: "30m"
+    fluxcd.controlplane.io/reconcileTimeout: "5m"
+spec:
+  inputStrategy:
+    name: Permute
+  inputsFrom:
+    - kind: ResourceSetInputProvider
+      name: cert-manager-chart
+  resources:
+    - apiVersion: source.toolkit.fluxcd.io/v1
+      kind: OCIRepository
+      metadata:
+        name: cert-manager
+        namespace: << inputs.cert_manager_chart.provider.namespace >>
+      spec:
+        interval: 10m
+        url: oci://quay.io/jetstack/charts/cert-manager
+        ref:
+          tag: << inputs.cert_manager_chart.tag >>
+    - apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      metadata:
+        name: cert-manager
+        namespace: << inputs.cert_manager_chart.provider.namespace >>
+      spec:
+        interval: 30m
+        timeout: 20m
+        releaseName: cert-manager
+        chart:
+          spec:
+            chart: cert-manager
+            version: << inputs.cert_manager_chart.tag >>
+            sourceRef:
+              kind: HelmRepository
+              name: cert-manager
+        install:
+          crds: Create
+        upgrade:
+          crds: CreateReplace
+        values:
+          crds:
+            enabled: true
+            keep: true

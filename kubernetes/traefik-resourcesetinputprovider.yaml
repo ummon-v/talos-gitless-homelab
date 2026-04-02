@@ -1,0 +1,13 @@
+apiVersion: fluxcd.controlplane.io/v1
+kind: ResourceSetInputProvider
+metadata:
+  name: traefik-chart
+  namespace: traefik
+  annotations:
+    fluxcd.controlplane.io/reconcileEvery: "15m"
+spec:
+  type: OCIArtifactTag
+  url: oci://ghcr.io/traefik/helm/traefik
+  filter:
+    semver: "*"
+    limit: 1
