@@ -59,6 +59,13 @@ spec:
               - hosts:
                   - jellyfin.${basedomain}
                 secretName: jellyfin-tls-secret
+          resources:
+            requests:
+              memory: 4Gi
+            limits:
+              cpu: 2
+              memory: 4Gi
+              amd.com/gpu: 1
           persistence:
             config:
               enabled: true
