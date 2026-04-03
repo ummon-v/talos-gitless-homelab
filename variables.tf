@@ -39,9 +39,3 @@ variable "acme_email" {
   description = "Email address for Let's Encrypt ACME registration"
   default     = "ummon@ummon.org"
 }
-
-variable "jellyfin_admin_password" {
-  type        = string
-  description = "Jellyfin admin password"
-  sensitive   = true
-}
