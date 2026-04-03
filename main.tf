@@ -128,8 +128,11 @@ resource "kubernetes_namespace_v1" "longhorn_system" {
 resource "kubectl_manifest" "longhorn_resourceset" {
   depends_on = [kubernetes_namespace_v1.longhorn_system]
 
-  wait      = true
-  yaml_body = file("${path.module}/kubernetes/longhorn-resourceset.yaml")
+  wait = true
+  yaml_body = templatefile("${path.module}/kubernetes/longhorn-resourceset.yaml", {
+    basedomain  = var.basedomain
+    cert_issuer = "local-cert-issuer"
+  })
 }
 
 resource "kubernetes_namespace_v1" "cert_manager" {
