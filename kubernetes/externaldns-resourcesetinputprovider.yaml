@@ -9,5 +9,5 @@ spec:
   type: OCIArtifactTag
   url: oci://registry.k8s.io/external-dns/charts/external-dns
   filter:
-    semver: "*"
+    semver: "1.*"
     limit: 1
