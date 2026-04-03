@@ -31,41 +31,23 @@ resource "kubernetes_namespace_v1" "metallb_system" {
   }
 }
 
-resource "helm_release" "metallb" {
-  depends_on = [kubernetes_namespace_v1.metallb_system]
+resource "kubectl_manifest" "metallb_resourceset" {
 
-  name       = "metallb"
-  namespace  = "metallb-system"
-  repository = "https://metallb.github.io/metallb"
-  chart      = "metallb"
-  version    = var.metallb_version
-  wait       = true
-
-  values = [
-    yamlencode({
-      speaker = {
-        ignoreExcludeLB = true
-      }
-    })
-  ]
+  wait      = true
+  yaml_body = file("${path.module}/kubernetes/metallb-resourceset.yaml")
 }
 
-resource "kubectl_manifest" "metallb_ipaddresspool" {
-  depends_on = [helm_release.metallb]
+resource "kubectl_manifest" "metallb_config_resourceset" {
+  depends_on = [kubectl_manifest.metallb_resourceset]
 
-  yaml_body = templatefile("${path.module}/kubernetes/metallb-ipaddresspool.yaml", {
+  wait = true
+  yaml_body = templatefile("${path.module}/kubernetes/metallb-config-resourceset.yaml", {
     metallb_address_pool = var.metallb_address_pool
   })
 }
 
-resource "kubectl_manifest" "metallb_l2advertisement" {
-  depends_on = [kubectl_manifest.metallb_ipaddresspool]
-
-  yaml_body = file("${path.module}/kubernetes/metallb-l2advertisement.yaml")
-}
-
 resource "kubernetes_namespace_v1" "external_dns" {
-  depends_on = [kubectl_manifest.metallb_l2advertisement]
+  depends_on = [kubectl_manifest.metallb_config_resourceset]
 
   metadata {
     name = "external-dns"
@@ -117,9 +99,9 @@ resource "helm_release" "external_dns" {
           }
         }
       ]
-      sources = ["ingress"]
+      sources       = ["ingress"]
       domainFilters = [var.basedomain]
-      policy = "sync"
+      policy        = "sync"
     })
   ]
 }
