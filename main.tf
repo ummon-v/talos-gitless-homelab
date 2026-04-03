@@ -64,8 +64,68 @@ resource "kubectl_manifest" "metallb_l2advertisement" {
   yaml_body = file("${path.module}/kubernetes/metallb-l2advertisement.yaml")
 }
 
+resource "kubernetes_namespace_v1" "external_dns" {
+  depends_on = [kubectl_manifest.metallb_l2advertisement]
+
+  metadata {
+    name = "external-dns"
+  }
+
+  lifecycle {
+    ignore_changes = [metadata]
+  }
+}
+
+resource "kubernetes_secret_v1" "cloudflare_api_token_externaldns" {
+  depends_on = [kubernetes_namespace_v1.external_dns]
+
+  metadata {
+    name      = "cloudflare-api-token-secret"
+    namespace = "external-dns"
+  }
+
+  data = {
+    api-token = var.cloudflare_api_token
+  }
+
+  type = "Opaque"
+}
+
+resource "helm_release" "external_dns" {
+  depends_on = [kubernetes_secret_v1.cloudflare_api_token_externaldns]
+
+  name       = "external-dns"
+  namespace  = "external-dns"
+  repository = "https://kubernetes-sigs.github.io/external-dns"
+  chart      = "external-dns"
+  version    = var.externaldns_version
+  wait       = true
+
+  values = [
+    yamlencode({
+      provider = {
+        name = "cloudflare"
+      }
+      env = [
+        {
+          name = "CF_API_TOKEN"
+          valueFrom = {
+            secretKeyRef = {
+              name = "cloudflare-api-token-secret"
+              key  = "api-token"
+            }
+          }
+        }
+      ]
+      sources = ["ingress"]
+      domainFilters = [var.basedomain]
+      policy = "sync"
+    })
+  ]
+}
+
 resource "helm_release" "flux_operator" {
-  depends_on       = [kubectl_manifest.metallb_l2advertisement]
+  depends_on       = [helm_release.external_dns]
   name             = "flux-operator"
   namespace        = "flux-system"
   repository       = "oci://ghcr.io/controlplaneio-fluxcd/charts"
@@ -122,51 +182,8 @@ resource "kubectl_manifest" "longhorn" {
   wait = true
 }
 
-resource "kubernetes_namespace_v1" "external_dns" {
-  depends_on = [kubectl_manifest.longhorn]
-
-  metadata {
-    name = "external-dns"
-  }
-
-  lifecycle {
-    ignore_changes = [metadata]
-  }
-}
-
-resource "kubernetes_secret_v1" "cloudflare_api_token_externaldns" {
-  depends_on = [kubernetes_namespace_v1.external_dns]
-
-  metadata {
-    name      = "cloudflare-api-token-secret"
-    namespace = "external-dns"
-  }
-
-  data = {
-    api-token = var.cloudflare_api_token
-  }
-
-  type = "Opaque"
-}
-
-resource "kubectl_manifest" "externaldns_resourcesetinputprovider" {
-  depends_on = [kubernetes_secret_v1.cloudflare_api_token_externaldns]
-
-  wait      = true
-  yaml_body = file("${path.module}/kubernetes/externaldns-resourcesetinputprovider.yaml")
-}
-
-resource "kubectl_manifest" "externaldns_resourceset" {
-  depends_on = [kubectl_manifest.externaldns_resourcesetinputprovider]
-
-  wait = true
-  yaml_body = templatefile("${path.module}/kubernetes/externaldns-resourceset.yaml", {
-    basedomain = var.basedomain
-  })
-}
-
 resource "kubernetes_namespace_v1" "cert_manager" {
-  depends_on = [kubectl_manifest.externaldns_resourceset]
+  depends_on = [kubectl_manifest.longhorn]
 
   metadata {
     name = "cert-manager"

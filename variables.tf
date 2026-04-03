@@ -28,6 +28,12 @@ variable "metallb_address_pool" {
   default     = "192.168.1.202-192.168.1.209"
 }
 
+variable "externaldns_version" {
+  type        = string
+  description = "ExternalDNS Helm chart version to deploy"
+  default     = "1.15.2"
+}
+
 variable "longhorn_version" {
   type        = string
   description = "Longhorn version to deploy"
