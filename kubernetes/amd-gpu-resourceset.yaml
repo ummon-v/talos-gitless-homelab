@@ -1,0 +1,55 @@
+apiVersion: fluxcd.controlplane.io/v1
+kind: ResourceSet
+metadata:
+  name: amd-gpu-device-plugin
+  namespace: kube-system
+  annotations:
+    fluxcd.controlplane.io/reconcile: "enabled"
+    fluxcd.controlplane.io/reconcileEvery: "30m"
+    fluxcd.controlplane.io/reconcileTimeout: "5m"
+spec:
+  resources:
+    - apiVersion: apps/v1
+      kind: DaemonSet
+      metadata:
+        name: amd-gpu-device-plugin
+        namespace: kube-system
+      spec:
+        selector:
+          matchLabels:
+            name: amd-gpu-device-plugin
+        template:
+          metadata:
+            labels:
+              name: amd-gpu-device-plugin
+          spec:
+            priorityClassName: system-node-critical
+            tolerations:
+              - key: CriticalAddonsOnly
+                operator: Exists
+            containers:
+              - name: amd-gpu-device-plugin
+                image: docker.io/rocm/k8s-device-plugin
+                securityContext:
+                  allowPrivilegeEscalation: false
+                  capabilities:
+                    drop: ["ALL"]
+                resources:
+                  limits:
+                    cpu: 100m
+                    memory: 64Mi
+                  requests:
+                    cpu: 50m
+                    memory: 32Mi
+                volumeMounts:
+                  - name: dp
+                    mountPath: /var/lib/kubelet/device-plugins
+                  - name: sys
+                    mountPath: /sys
+            volumes:
+              - name: dp
+                hostPath:
+                  path: /var/lib/kubelet/device-plugins
+              - name: sys
+                hostPath:
+                  path: /sys

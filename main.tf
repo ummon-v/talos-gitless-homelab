@@ -276,3 +276,10 @@ resource "kubectl_manifest" "jellyfin_resourceset" {
     cert_issuer = "local-cert-issuer"
   })
 }
+
+resource "kubectl_manifest" "amd_gpu_resourceset" {
+  depends_on = [helm_release.flux_instance]
+
+  wait      = true
+  yaml_body = file("${path.module}/kubernetes/amd-gpu-resourceset.yaml")
+}
