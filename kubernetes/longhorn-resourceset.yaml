@@ -40,8 +40,9 @@ spec:
               kind: HelmRepository
               name: longhorn
         values:
-          defaultSettings:
-            defaultReplicaCount: 1
+          persistence:
+            defaultClassReplicaCount: 1
+            reclaimPolicy: Retain
           ingress:
             enabled: true
             ingressClassName: traefik
