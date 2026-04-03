@@ -15,7 +15,31 @@ provider "kubectl" {
   config_context = var.kubeconfig_context
 }
 
+resource "helm_release" "flux_operator" {
+  name             = "flux-operator"
+  namespace        = "flux-system"
+  repository       = "oci://ghcr.io/controlplaneio-fluxcd/charts"
+  chart            = "flux-operator"
+  create_namespace = true
+  wait             = true
+}
+
+resource "helm_release" "flux_instance" {
+  depends_on = [helm_release.flux_operator]
+
+  name       = "flux"
+  namespace  = "flux-system"
+  repository = "oci://ghcr.io/controlplaneio-fluxcd/charts"
+  chart      = "flux-instance"
+  wait       = true
+
+  values = [
+    file("kubernetes/flux-components.yaml")
+  ]
+}
+
 resource "kubernetes_namespace_v1" "metallb_system" {
+  depends_on = [helm_release.flux_instance]
 
   metadata {
     name = "metallb-system"
@@ -32,13 +56,14 @@ resource "kubernetes_namespace_v1" "metallb_system" {
 }
 
 resource "kubectl_manifest" "metallb_resourceset" {
+  depends_on = [kubernetes_namespace_v1.metallb_system]
 
   wait      = true
   yaml_body = file("${path.module}/kubernetes/metallb-resourceset.yaml")
 }
 
 resource "kubectl_manifest" "metallb_config_resourceset" {
-  depends_on = [kubectl_manifest.metallb_resourceset]
+  depends_on = [kubernetes_namespace_v1.metallb_system]
 
   wait = true
   yaml_body = templatefile("${path.module}/kubernetes/metallb-config-resourceset.yaml", {
@@ -47,7 +72,7 @@ resource "kubectl_manifest" "metallb_config_resourceset" {
 }
 
 resource "kubernetes_namespace_v1" "external_dns" {
-  depends_on = [kubectl_manifest.metallb_config_resourceset]
+  depends_on = [helm_release.flux_instance]
 
   metadata {
     name = "external-dns"
@@ -73,62 +98,15 @@ resource "kubernetes_secret_v1" "cloudflare_api_token_externaldns" {
   type = "Opaque"
 }
 
-resource "helm_release" "external_dns" {
+resource "kubectl_manifest" "externaldns_resourceset" {
   depends_on = [kubernetes_secret_v1.cloudflare_api_token_externaldns]
 
-  name       = "external-dns"
-  namespace  = "external-dns"
-  repository = "https://kubernetes-sigs.github.io/external-dns"
-  chart      = "external-dns"
-  version    = var.externaldns_version
-  wait       = true
-
-  values = [
-    yamlencode({
-      provider = {
-        name = "cloudflare"
-      }
-      env = [
-        {
-          name = "CF_API_TOKEN"
-          valueFrom = {
-            secretKeyRef = {
-              name = "cloudflare-api-token-secret"
-              key  = "api-token"
-            }
-          }
-        }
-      ]
-      sources       = ["ingress"]
-      domainFilters = [var.basedomain]
-      policy        = "sync"
-    })
-  ]
+  wait = true
+  yaml_body = templatefile("${path.module}/kubernetes/externaldns-resourceset.yaml", {
+    basedomain = var.basedomain
+  })
 }
 
-resource "helm_release" "flux_operator" {
-  depends_on       = [helm_release.external_dns]
-  name             = "flux-operator"
-  namespace        = "flux-system"
-  repository       = "oci://ghcr.io/controlplaneio-fluxcd/charts"
-  chart            = "flux-operator"
-  create_namespace = true
-  wait             = true
-}
-
-resource "helm_release" "flux_instance" {
-  depends_on = [helm_release.flux_operator]
-
-  name       = "flux"
-  namespace  = "flux-system"
-  repository = "oci://ghcr.io/controlplaneio-fluxcd/charts"
-  chart      = "flux-instance"
-  wait       = true
-
-  values = [
-    file("kubernetes/flux-components.yaml")
-  ]
-}
 
 resource "kubernetes_namespace_v1" "longhorn_system" {
   depends_on = [helm_release.flux_instance]
@@ -155,7 +133,7 @@ resource "kubectl_manifest" "longhorn_resourceset" {
 }
 
 resource "kubernetes_namespace_v1" "cert_manager" {
-  depends_on = [kubectl_manifest.longhorn_resourceset]
+  depends_on = [helm_release.flux_instance]
 
   metadata {
     name = "cert-manager"
@@ -205,7 +183,7 @@ resource "kubectl_manifest" "certmanager_clusterissuer_resourceset" {
 }
 
 resource "kubernetes_namespace_v1" "traefik" {
-  depends_on = [kubectl_manifest.certmanager_clusterissuer_resourceset]
+  depends_on = [helm_release.flux_instance]
 
   metadata {
     name = "traefik"
@@ -231,7 +209,7 @@ resource "kubectl_manifest" "traefik_resourceset" {
 }
 
 resource "kubectl_manifest" "flux_web" {
-  depends_on = [kubectl_manifest.traefik_resourceset]
+  depends_on = [helm_release.flux_instance]
 
   yaml_body = templatefile("${path.module}/kubernetes/flux-web.yaml", {
     basedomain  = var.basedomain
@@ -240,7 +218,7 @@ resource "kubectl_manifest" "flux_web" {
 }
 
 resource "kubernetes_namespace_v1" "pihole" {
-  depends_on = [kubectl_manifest.traefik_resourceset]
+  depends_on = [helm_release.flux_instance]
 
   metadata {
     name = "pihole"
