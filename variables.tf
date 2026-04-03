@@ -16,6 +16,12 @@ variable "basedomain" {
   default     = "ummon.org"
 }
 
+variable "metallb_address_pool" {
+  type        = string
+  description = "IP address range for MetalLB"
+  default     = "192.168.1.202-192.168.1.209"
+}
+
 variable "longhorn_version" {
   type        = string
   description = "Longhorn version to deploy"
@@ -26,4 +32,16 @@ variable "pihole_password" {
   type        = string
   description = "Pi-hole admin password"
   sensitive   = true
+}
+
+variable "cloudflare_api_token" {
+  type        = string
+  description = "Cloudflare API token for DNS-01 ACME challenge"
+  sensitive   = true
+}
+
+variable "acme_email" {
+  type        = string
+  description = "Email address for Let's Encrypt ACME registration"
+  default     = "ummon@ummon.org"
 }

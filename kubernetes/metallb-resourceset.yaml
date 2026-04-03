@@ -1,0 +1,41 @@
+apiVersion: fluxcd.controlplane.io/v1
+kind: ResourceSet
+metadata:
+  name: metallb
+  namespace: metallb-system
+  annotations:
+    fluxcd.controlplane.io/reconcile: "enabled"
+    fluxcd.controlplane.io/reconcileEvery: "30m"
+    fluxcd.controlplane.io/reconcileTimeout: "5m"
+spec:
+  inputStrategy:
+    name: Permute
+  inputsFrom:
+    - kind: ResourceSetInputProvider
+      name: metallb-chart
+  resources:
+    - apiVersion: source.toolkit.fluxcd.io/v1
+      kind: OCIRepository
+      metadata:
+        name: metallb
+        namespace: << inputs.metallb_chart.provider.namespace >>
+      spec:
+        interval: 10m
+        url: oci://quay.io/metallb/chart
+        layerSelector:
+          mediaType: "application/vnd.cncf.helm.chart.content.v1.tar+gzip"
+          operation: copy
+        ref:
+          tag: << inputs.metallb_chart.tag >>
+    - apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      metadata:
+        name: metallb
+        namespace: << inputs.metallb_chart.provider.namespace >>
+      spec:
+        interval: 30m
+        timeout: 20m
+        releaseName: metallb
+        chartRef:
+          kind: OCIRepository
+          name: pihole

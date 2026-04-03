@@ -1,0 +1,13 @@
+apiVersion: fluxcd.controlplane.io/v1
+kind: ResourceSetInputProvider
+metadata:
+  name: metallb-chart
+  namespace: metallb-system
+  annotations:
+    fluxcd.controlplane.io/reconcileEvery: "15m"
+spec:
+  type: OCIArtifactTag
+  url: oci://quay.io/metallb/chart
+  filter:
+    semver: "*"
+    limit: 1

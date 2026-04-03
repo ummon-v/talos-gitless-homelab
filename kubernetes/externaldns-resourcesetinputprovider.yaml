@@ -1,0 +1,13 @@
+apiVersion: fluxcd.controlplane.io/v1
+kind: ResourceSetInputProvider
+metadata:
+  name: external-dns-chart
+  namespace: external-dns
+  annotations:
+    fluxcd.controlplane.io/reconcileEvery: "15m"
+spec:
+  type: OCIArtifactTag
+  url: oci://registry.k8s.io/external-dns/charts/external-dns
+  filter:
+    semver: "*"
+    limit: 1

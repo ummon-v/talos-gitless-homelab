@@ -46,14 +46,5 @@ spec:
           kind: OCIRepository
           name: traefik
         values:
-          ports:
-            web:
-              hostPort: 80
-              http:
-                redirections:
-                  entryPoint:
-                    to: websecure
-            websecure:
-              hostPort: 443
           service:
-            type: ClusterIP
+            type: LoadBalancer

@@ -1,0 +1,55 @@
+apiVersion: fluxcd.controlplane.io/v1
+kind: ResourceSet
+metadata:
+  name: external-dns
+  namespace: external-dns
+  annotations:
+    fluxcd.controlplane.io/reconcile: "enabled"
+    fluxcd.controlplane.io/reconcileEvery: "30m"
+    fluxcd.controlplane.io/reconcileTimeout: "5m"
+spec:
+  inputStrategy:
+    name: Permute
+  inputsFrom:
+    - kind: ResourceSetInputProvider
+      name: external-dns-chart
+  resources:
+    - apiVersion: source.toolkit.fluxcd.io/v1
+      kind: OCIRepository
+      metadata:
+        name: external-dns
+        namespace: << inputs.external_dns_chart.provider.namespace >>
+      spec:
+        interval: 10m
+        url: oci://registry.k8s.io/external-dns/charts/external-dns
+        layerSelector:
+          mediaType: "application/vnd.cncf.helm.chart.content.v1.tar+gzip"
+          operation: copy
+        ref:
+          tag: << inputs.external_dns_chart.tag >>
+    - apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      metadata:
+        name: external-dns
+        namespace: << inputs.external_dns_chart.provider.namespace >>
+      spec:
+        interval: 30m
+        timeout: 20m
+        releaseName: external-dns
+        chartRef:
+          kind: OCIRepository
+          name: external-dns
+        values:
+          provider:
+            name: cloudflare
+          env:
+            - name: CF_API_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: cloudflare-api-token-secret
+                  key: api-token
+          sources:
+            - ingress
+          domainFilters:
+            - "${basedomain}"
+          policy: upsert-only

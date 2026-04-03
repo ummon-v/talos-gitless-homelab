@@ -20,4 +20,14 @@ spec:
       metadata:
         name: local-cert-issuer
       spec:
-        selfSigned: {}
+        acme:
+          email: "${acme_email}"
+          server: https://acme-v02.api.letsencrypt.org/directory
+          privateKeySecretRef:
+            name: letsencrypt-account-key
+          solvers:
+            - dns01:
+                cloudflare:
+                  apiTokenSecretRef:
+                    name: cloudflare-api-token-secret
+                    key: api-token

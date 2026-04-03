@@ -38,8 +38,48 @@ resource "helm_release" "flux_instance" {
   ]
 }
 
-resource "kubernetes_namespace_v1" "longhorn_system" {
+resource "kubernetes_namespace_v1" "metallb_system" {
   depends_on = [helm_release.flux_instance]
+
+  metadata {
+    name = "metallb-system"
+  }
+
+  lifecycle {
+    ignore_changes = [metadata]
+  }
+}
+
+resource "kubectl_manifest" "metallb_resourcesetinputprovider" {
+  depends_on = [kubernetes_namespace_v1.metallb_system]
+
+  wait      = true
+  yaml_body = file("${path.module}/kubernetes/metallb-resourcesetinputprovider.yaml")
+}
+
+resource "kubectl_manifest" "metallb_resourceset" {
+  depends_on = [kubectl_manifest.metallb_resourcesetinputprovider]
+
+  wait      = true
+  yaml_body = file("${path.module}/kubernetes/metallb-resourceset.yaml")
+}
+
+resource "kubectl_manifest" "metallb_ipaddresspool" {
+  depends_on = [kubectl_manifest.metallb_resourceset]
+
+  yaml_body = templatefile("${path.module}/kubernetes/metallb-ipaddresspool.yaml", {
+    metallb_address_pool = var.metallb_address_pool
+  })
+}
+
+resource "kubectl_manifest" "metallb_l2advertisement" {
+  depends_on = [kubectl_manifest.metallb_ipaddresspool]
+
+  yaml_body = file("${path.module}/kubernetes/metallb-l2advertisement.yaml")
+}
+
+resource "kubernetes_namespace_v1" "longhorn_system" {
+  depends_on = [kubectl_manifest.metallb_l2advertisement]
 
   metadata {
     name = "longhorn-system"
@@ -72,8 +112,51 @@ resource "kubectl_manifest" "longhorn" {
   wait = true
 }
 
-resource "kubernetes_namespace_v1" "cert_manager" {
+resource "kubernetes_namespace_v1" "external_dns" {
   depends_on = [kubectl_manifest.longhorn]
+
+  metadata {
+    name = "external-dns"
+  }
+
+  lifecycle {
+    ignore_changes = [metadata]
+  }
+}
+
+resource "kubernetes_secret_v1" "cloudflare_api_token_externaldns" {
+  depends_on = [kubernetes_namespace_v1.external_dns]
+
+  metadata {
+    name      = "cloudflare-api-token-secret"
+    namespace = "external-dns"
+  }
+
+  data = {
+    api-token = var.cloudflare_api_token
+  }
+
+  type = "Opaque"
+}
+
+resource "kubectl_manifest" "externaldns_resourcesetinputprovider" {
+  depends_on = [kubernetes_secret_v1.cloudflare_api_token_externaldns]
+
+  wait      = true
+  yaml_body = file("${path.module}/kubernetes/externaldns-resourcesetinputprovider.yaml")
+}
+
+resource "kubectl_manifest" "externaldns_resourceset" {
+  depends_on = [kubectl_manifest.externaldns_resourcesetinputprovider]
+
+  wait = true
+  yaml_body = templatefile("${path.module}/kubernetes/externaldns-resourceset.yaml", {
+    basedomain = var.basedomain
+  })
+}
+
+resource "kubernetes_namespace_v1" "cert_manager" {
+  depends_on = [kubectl_manifest.externaldns_resourceset]
 
   metadata {
     name = "cert-manager"
@@ -98,11 +181,28 @@ resource "kubectl_manifest" "certmanager_resourceset" {
   yaml_body = file("${path.module}/kubernetes/certmanager-resourceset.yaml")
 }
 
-resource "kubectl_manifest" "certmanager_clusterissuer_resourceset" {
+resource "kubernetes_secret_v1" "cloudflare_api_token" {
   depends_on = [kubectl_manifest.certmanager_resourceset]
 
-  wait      = true
-  yaml_body = file("${path.module}/kubernetes/certmanager-clusterissuer-resourceset.yaml")
+  metadata {
+    name      = "cloudflare-api-token-secret"
+    namespace = "cert-manager"
+  }
+
+  data = {
+    api-token = var.cloudflare_api_token
+  }
+
+  type = "Opaque"
+}
+
+resource "kubectl_manifest" "certmanager_clusterissuer_resourceset" {
+  depends_on = [kubernetes_secret_v1.cloudflare_api_token]
+
+  wait = true
+  yaml_body = templatefile("${path.module}/kubernetes/certmanager-clusterissuer-resourceset.yaml", {
+    acme_email = var.acme_email
+  })
 }
 
 resource "kubernetes_namespace_v1" "traefik" {
