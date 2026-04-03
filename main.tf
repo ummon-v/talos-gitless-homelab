@@ -15,6 +15,8 @@ provider "kubectl" {
   config_context = var.kubeconfig_context
 }
 
+# --- Flux ---
+
 resource "helm_release" "flux_operator" {
   name             = "flux-operator"
   namespace        = "flux-system"
@@ -37,6 +39,17 @@ resource "helm_release" "flux_instance" {
     file("kubernetes/flux-components.yaml")
   ]
 }
+
+resource "kubectl_manifest" "flux_web" {
+  depends_on = [helm_release.flux_instance]
+
+  yaml_body = templatefile("${path.module}/kubernetes/flux-resourceset.yaml", {
+    basedomain  = var.basedomain
+    cert_issuer = "local-cert-issuer"
+  })
+}
+
+# --- MetalLB ---
 
 resource "kubernetes_namespace_v1" "metallb_system" {
   depends_on = [helm_release.flux_instance]
@@ -71,69 +84,7 @@ resource "kubectl_manifest" "metallb_config_resourceset" {
   })
 }
 
-resource "kubernetes_namespace_v1" "external_dns" {
-  depends_on = [helm_release.flux_instance]
-
-  metadata {
-    name = "external-dns"
-  }
-
-  lifecycle {
-    ignore_changes = [metadata]
-  }
-}
-
-resource "kubernetes_secret_v1" "cloudflare_api_token_externaldns" {
-  depends_on = [kubernetes_namespace_v1.external_dns]
-
-  metadata {
-    name      = "cloudflare-api-token-secret"
-    namespace = "external-dns"
-  }
-
-  data = {
-    api-token = var.cloudflare_api_token
-  }
-
-  type = "Opaque"
-}
-
-resource "kubectl_manifest" "externaldns_resourceset" {
-  depends_on = [kubernetes_secret_v1.cloudflare_api_token_externaldns]
-
-  wait = true
-  yaml_body = templatefile("${path.module}/kubernetes/externaldns-resourceset.yaml", {
-    basedomain = var.basedomain
-  })
-}
-
-
-resource "kubernetes_namespace_v1" "longhorn_system" {
-  depends_on = [helm_release.flux_instance]
-
-  metadata {
-    name = "longhorn-system"
-    labels = {
-      "pod-security.kubernetes.io/enforce" = "privileged"
-      "pod-security.kubernetes.io/audit"   = "privileged"
-      "pod-security.kubernetes.io/warn"    = "privileged"
-    }
-  }
-
-  lifecycle {
-    ignore_changes = [metadata]
-  }
-}
-
-resource "kubectl_manifest" "longhorn_resourceset" {
-  depends_on = [kubernetes_namespace_v1.longhorn_system]
-
-  wait = true
-  yaml_body = templatefile("${path.module}/kubernetes/longhorn-resourceset.yaml", {
-    basedomain  = var.basedomain
-    cert_issuer = "local-cert-issuer"
-  })
-}
+# --- Cert-Manager ---
 
 resource "kubernetes_namespace_v1" "cert_manager" {
   depends_on = [helm_release.flux_instance]
@@ -185,6 +136,46 @@ resource "kubectl_manifest" "certmanager_clusterissuer_resourceset" {
   })
 }
 
+# --- External DNS ---
+
+resource "kubernetes_namespace_v1" "external_dns" {
+  depends_on = [helm_release.flux_instance]
+
+  metadata {
+    name = "external-dns"
+  }
+
+  lifecycle {
+    ignore_changes = [metadata]
+  }
+}
+
+resource "kubernetes_secret_v1" "cloudflare_api_token_externaldns" {
+  depends_on = [kubernetes_namespace_v1.external_dns]
+
+  metadata {
+    name      = "cloudflare-api-token-secret"
+    namespace = "external-dns"
+  }
+
+  data = {
+    api-token = var.cloudflare_api_token
+  }
+
+  type = "Opaque"
+}
+
+resource "kubectl_manifest" "externaldns_resourceset" {
+  depends_on = [kubernetes_secret_v1.cloudflare_api_token_externaldns]
+
+  wait = true
+  yaml_body = templatefile("${path.module}/kubernetes/externaldns-resourceset.yaml", {
+    basedomain = var.basedomain
+  })
+}
+
+# --- Traefik ---
+
 resource "kubernetes_namespace_v1" "traefik" {
   depends_on = [helm_release.flux_instance]
 
@@ -211,14 +202,45 @@ resource "kubectl_manifest" "traefik_resourceset" {
   yaml_body = file("${path.module}/kubernetes/traefik-resourceset.yaml")
 }
 
-resource "kubectl_manifest" "flux_web" {
+# --- Longhorn ---
+
+resource "kubernetes_namespace_v1" "longhorn_system" {
   depends_on = [helm_release.flux_instance]
 
-  yaml_body = templatefile("${path.module}/kubernetes/flux-resourceset.yaml", {
+  metadata {
+    name = "longhorn-system"
+    labels = {
+      "pod-security.kubernetes.io/enforce" = "privileged"
+      "pod-security.kubernetes.io/audit"   = "privileged"
+      "pod-security.kubernetes.io/warn"    = "privileged"
+    }
+  }
+
+  lifecycle {
+    ignore_changes = [metadata]
+  }
+}
+
+resource "kubectl_manifest" "longhorn_resourceset" {
+  depends_on = [kubernetes_namespace_v1.longhorn_system]
+
+  wait = true
+  yaml_body = templatefile("${path.module}/kubernetes/longhorn-resourceset.yaml", {
     basedomain  = var.basedomain
     cert_issuer = "local-cert-issuer"
   })
 }
+
+# --- AMD GPU Device Plugin ---
+
+resource "kubectl_manifest" "amd_gpu_resourceset" {
+  depends_on = [helm_release.flux_instance]
+
+  wait      = true
+  yaml_body = file("${path.module}/kubernetes/amd-gpu-resourceset.yaml")
+}
+
+# --- Pi-hole ---
 
 resource "kubernetes_namespace_v1" "pihole" {
   depends_on = [helm_release.flux_instance]
@@ -255,6 +277,8 @@ resource "kubectl_manifest" "pihole_resourceset" {
   })
 }
 
+# --- Jellyfin ---
+
 resource "kubernetes_namespace_v1" "jellyfin" {
   depends_on = [helm_release.flux_instance]
 
@@ -275,11 +299,4 @@ resource "kubectl_manifest" "jellyfin_resourceset" {
     basedomain  = var.basedomain
     cert_issuer = "local-cert-issuer"
   })
-}
-
-resource "kubectl_manifest" "amd_gpu_resourceset" {
-  depends_on = [helm_release.flux_instance]
-
-  wait      = true
-  yaml_body = file("${path.module}/kubernetes/amd-gpu-resourceset.yaml")
 }
