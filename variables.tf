@@ -16,6 +16,12 @@ variable "basedomain" {
   default     = "ummon.org"
 }
 
+variable "metallb_version" {
+  type        = string
+  description = "MetalLB Helm chart version to deploy"
+  default     = "0.15.3"
+}
+
 variable "metallb_address_pool" {
   type        = string
   description = "IP address range for MetalLB"

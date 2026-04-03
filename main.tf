@@ -15,7 +15,57 @@ provider "kubectl" {
   config_context = var.kubeconfig_context
 }
 
+resource "kubernetes_namespace_v1" "metallb_system" {
+
+  metadata {
+    name = "metallb-system"
+    labels = {
+      "pod-security.kubernetes.io/enforce" = "privileged"
+      "pod-security.kubernetes.io/audit"   = "privileged"
+      "pod-security.kubernetes.io/warn"    = "privileged"
+    }
+  }
+
+  lifecycle {
+    ignore_changes = [metadata]
+  }
+}
+
+resource "helm_release" "metallb" {
+  depends_on = [kubernetes_namespace_v1.metallb_system]
+
+  name       = "metallb"
+  namespace  = "metallb-system"
+  repository = "https://metallb.github.io/metallb"
+  chart      = "metallb"
+  version    = var.metallb_version
+  wait       = true
+
+  values = [
+    yamlencode({
+      speaker = {
+        ignoreExcludeLB = true
+      }
+    })
+  ]
+}
+
+resource "kubectl_manifest" "metallb_ipaddresspool" {
+  depends_on = [helm_release.metallb]
+
+  yaml_body = templatefile("${path.module}/kubernetes/metallb-ipaddresspool.yaml", {
+    metallb_address_pool = var.metallb_address_pool
+  })
+}
+
+resource "kubectl_manifest" "metallb_l2advertisement" {
+  depends_on = [kubectl_manifest.metallb_ipaddresspool]
+
+  yaml_body = file("${path.module}/kubernetes/metallb-l2advertisement.yaml")
+}
+
 resource "helm_release" "flux_operator" {
+  depends_on       = [kubectl_manifest.metallb_l2advertisement]
   name             = "flux-operator"
   namespace        = "flux-system"
   repository       = "oci://ghcr.io/controlplaneio-fluxcd/charts"
@@ -38,48 +88,8 @@ resource "helm_release" "flux_instance" {
   ]
 }
 
-resource "kubernetes_namespace_v1" "metallb_system" {
-  depends_on = [helm_release.flux_instance]
-
-  metadata {
-    name = "metallb-system"
-  }
-
-  lifecycle {
-    ignore_changes = [metadata]
-  }
-}
-
-resource "kubectl_manifest" "metallb_resourcesetinputprovider" {
-  depends_on = [kubernetes_namespace_v1.metallb_system]
-
-  wait      = true
-  yaml_body = file("${path.module}/kubernetes/metallb-resourcesetinputprovider.yaml")
-}
-
-resource "kubectl_manifest" "metallb_resourceset" {
-  depends_on = [kubectl_manifest.metallb_resourcesetinputprovider]
-
-  wait      = true
-  yaml_body = file("${path.module}/kubernetes/metallb-resourceset.yaml")
-}
-
-resource "kubectl_manifest" "metallb_ipaddresspool" {
-  depends_on = [kubectl_manifest.metallb_resourceset]
-
-  yaml_body = templatefile("${path.module}/kubernetes/metallb-ipaddresspool.yaml", {
-    metallb_address_pool = var.metallb_address_pool
-  })
-}
-
-resource "kubectl_manifest" "metallb_l2advertisement" {
-  depends_on = [kubectl_manifest.metallb_ipaddresspool]
-
-  yaml_body = file("${path.module}/kubernetes/metallb-l2advertisement.yaml")
-}
-
 resource "kubernetes_namespace_v1" "longhorn_system" {
-  depends_on = [kubectl_manifest.metallb_l2advertisement]
+  depends_on = [helm_release.flux_instance]
 
   metadata {
     name = "longhorn-system"
