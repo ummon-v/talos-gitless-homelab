@@ -28,12 +28,6 @@ variable "externaldns_version" {
   default     = "1.15.2"
 }
 
-variable "longhorn_version" {
-  type        = string
-  description = "Longhorn version to deploy"
-  default     = "v1.11.1"
-}
-
 variable "pihole_password" {
   type        = string
   description = "Pi-hole admin password"

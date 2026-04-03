@@ -147,25 +147,15 @@ resource "kubernetes_namespace_v1" "longhorn_system" {
   }
 }
 
-data "http" "longhorn_manifest" {
-  url = "https://raw.githubusercontent.com/longhorn/longhorn/${var.longhorn_version}/deploy/longhorn.yaml"
-}
-
-data "kubectl_file_documents" "longhorn" {
-  content = data.http.longhorn_manifest.response_body
-}
-
-resource "kubectl_manifest" "longhorn" {
+resource "kubectl_manifest" "longhorn_resourceset" {
   depends_on = [kubernetes_namespace_v1.longhorn_system]
 
-  for_each  = data.kubectl_file_documents.longhorn.manifests
-  yaml_body = each.value
-
-  wait = true
+  wait      = true
+  yaml_body = file("${path.module}/kubernetes/longhorn-resourceset.yaml")
 }
 
 resource "kubernetes_namespace_v1" "cert_manager" {
-  depends_on = [kubectl_manifest.longhorn]
+  depends_on = [kubectl_manifest.longhorn_resourceset]
 
   metadata {
     name = "cert-manager"
