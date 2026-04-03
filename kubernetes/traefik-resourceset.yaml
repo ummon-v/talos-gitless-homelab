@@ -11,8 +11,8 @@ spec:
   dependsOn:
     - apiVersion: fluxcd.controlplane.io/v1
       kind: ResourceSet
-      name: cert-manager
-      namespace: cert-manager
+      name: metallb
+      namespace: metallb-system
       ready: true
   inputStrategy:
     name: Permute

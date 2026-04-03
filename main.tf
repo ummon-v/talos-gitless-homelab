@@ -211,7 +211,7 @@ resource "kubectl_manifest" "traefik_resourceset" {
 resource "kubectl_manifest" "flux_web" {
   depends_on = [helm_release.flux_instance]
 
-  yaml_body = templatefile("${path.module}/kubernetes/flux-web.yaml", {
+  yaml_body = templatefile("${path.module}/kubernetes/flux-resourceset.yaml", {
     basedomain  = var.basedomain
     cert_issuer = "local-cert-issuer"
   })

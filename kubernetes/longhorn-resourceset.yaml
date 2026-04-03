@@ -8,6 +8,12 @@ metadata:
     fluxcd.controlplane.io/reconcileEvery: "30m"
     fluxcd.controlplane.io/reconcileTimeout: "5m"
 spec:
+  dependsOn:
+    - apiVersion: fluxcd.controlplane.io/v1
+      kind: ResourceSet
+      name: treafik
+      namespace: traefik
+      ready: true
   resources:
     - apiVersion: source.toolkit.fluxcd.io/v1
       kind: HelmRepository

@@ -1,0 +1,41 @@
+apiVersion: fluxcd.controlplane.io/v1
+kind: ResourceSet
+metadata:
+  name: flux-web
+  namespace: flux-system
+  annotations:
+    fluxcd.controlplane.io/reconcile: "enabled"
+    fluxcd.controlplane.io/reconcileEvery: "30m"
+    fluxcd.controlplane.io/reconcileTimeout: "5m"
+spec:
+  dependsOn:
+    - apiVersion: fluxcd.controlplane.io/v1
+      kind: ResourceSet
+      name: treafik
+      namespace: traefik
+      ready: true
+  resources:
+    - apiVersion: networking.k8s.io/v1
+      kind: Ingress
+      metadata:
+        name: flux-web
+        namespace: flux-system
+        annotations:
+          cert-manager.io/cluster-issuer: "${cert_issuer}"
+      spec:
+        ingressClassName: traefik
+        rules:
+          - host: flux.${basedomain}
+            http:
+              paths:
+                - backend:
+                    service:
+                      name: flux-operator
+                      port:
+                        name: http-web
+                  path: /
+                  pathType: Prefix
+        tls:
+          - hosts:
+              - flux.${basedomain}
+            secretName: flux-web-tls-secret
