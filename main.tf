@@ -38,8 +38,42 @@ resource "helm_release" "flux_instance" {
   ]
 }
 
-resource "kubernetes_namespace_v1" "cert_manager" {
+resource "kubernetes_namespace_v1" "longhorn_system" {
   depends_on = [helm_release.flux_instance]
+
+  metadata {
+    name = "longhorn-system"
+    labels = {
+      "pod-security.kubernetes.io/enforce" = "privileged"
+      "pod-security.kubernetes.io/audit"   = "privileged"
+      "pod-security.kubernetes.io/warn"    = "privileged"
+    }
+  }
+
+  lifecycle {
+    ignore_changes = [metadata]
+  }
+}
+
+data "http" "longhorn_manifest" {
+  url = "https://raw.githubusercontent.com/longhorn/longhorn/${var.longhorn_version}/deploy/longhorn.yaml"
+}
+
+data "kubectl_file_documents" "longhorn" {
+  content = data.http.longhorn_manifest.response_body
+}
+
+resource "kubectl_manifest" "longhorn" {
+  depends_on = [kubernetes_namespace_v1.longhorn_system]
+
+  for_each  = data.kubectl_file_documents.longhorn.manifests
+  yaml_body = each.value
+
+  wait = true
+}
+
+resource "kubernetes_namespace_v1" "cert_manager" {
+  depends_on = [kubectl_manifest.longhorn]
 
   metadata {
     name = "cert-manager"

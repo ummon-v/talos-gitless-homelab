@@ -7,13 +7,19 @@ variable "kubeconfig_path" {
 variable "kubeconfig_context" {
   type        = string
   description = "Kubernetes context to use"
-  default     = "kind-kind"
+  default     = "admin@local-talos"
 }
 
 variable "basedomain" {
   type        = string
   description = "Base domain for ingress resources"
-  default     = "internal.local"
+  default     = "ummon.org"
+}
+
+variable "longhorn_version" {
+  type        = string
+  description = "Longhorn version to deploy"
+  default     = "v1.11.1"
 }
 
 variable "pihole_password" {
