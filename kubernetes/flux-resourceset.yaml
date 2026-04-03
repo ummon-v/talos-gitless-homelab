@@ -11,7 +11,7 @@ spec:
   dependsOn:
     - apiVersion: fluxcd.controlplane.io/v1
       kind: ResourceSet
-      name: treafik
+      name: traefik
       namespace: traefik
       ready: true
   resources:
