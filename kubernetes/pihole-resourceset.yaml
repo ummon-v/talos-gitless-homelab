@@ -46,14 +46,12 @@ spec:
           kind: OCIRepository
           name: pihole
         values:
-          adminPassword: "${pihole_password}"
-          DNS1: "1.1.1.1"
-          DNS2: "8.8.8.8"
+          admin:
+            password: "${pihole_password}"
+          unbound:
+            enabled: true
           serviceDns:
-            type: NodePort
-            nodePort: 30053
-          serviceWeb:
-            type: ClusterIP
+            type: LoadBalancer
           ingress:
             enabled: true
             ingressClassName: traefik
