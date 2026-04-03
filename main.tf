@@ -254,3 +254,25 @@ resource "kubectl_manifest" "pihole_resourceset" {
     cert_issuer     = "local-cert-issuer"
   })
 }
+
+resource "kubernetes_namespace_v1" "jellyfin" {
+  depends_on = [helm_release.flux_instance]
+
+  metadata {
+    name = "jellyfin"
+  }
+
+  lifecycle {
+    ignore_changes = [metadata]
+  }
+}
+
+resource "kubectl_manifest" "jellyfin_resourceset" {
+  depends_on = [kubernetes_namespace_v1.jellyfin]
+
+  wait = true
+  yaml_body = templatefile("${path.module}/kubernetes/jellyfin-resourceset.yaml", {
+    basedomain  = var.basedomain
+    cert_issuer = "local-cert-issuer"
+  })
+}
