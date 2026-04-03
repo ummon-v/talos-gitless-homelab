@@ -51,10 +51,10 @@ spec:
           kind: OCIRepository
           name: pihole
         values:
+          pihole:
+            upstreamDns: "8.8.8.8;1.1.1.1"
           admin:
             password: "${pihole_password}"
-          unbound:
-            enabled: true
           serviceDns:
             type: LoadBalancer
           ingress:
