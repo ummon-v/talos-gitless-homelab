@@ -6,6 +6,12 @@
 .sops.yaml
 **/*.enc
 
+# Talos generated configs
+clusterconfig/
+secrets.yaml
+talosconfig
+kubeconfig
+
 # Terraform
 *.tfvars
 .terraform/
