@@ -46,6 +46,12 @@ spec:
           kind: OCIRepository
           name: traefik
         values:
+          resources:
+            requests:
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 64Mi
           service:
             type: LoadBalancer
             spec:

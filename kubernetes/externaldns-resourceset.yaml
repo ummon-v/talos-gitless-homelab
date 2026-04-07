@@ -34,6 +34,12 @@ spec:
               kind: HelmRepository
               name: external-dns
         values:
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 32Mi
           provider:
             name: cloudflare
           env:

@@ -34,5 +34,18 @@ spec:
               kind: HelmRepository
               name: metallb
         values:
+          controller:
+            resources:
+              requests:
+                memory: 32Mi
+              limits:
+                cpu: 100m
+                memory: 32Mi
           speaker:
             ignoreExcludeLB: true
+            resources:
+              requests:
+                memory: 32Mi
+              limits:
+                cpu: 100m
+                memory: 32Mi

@@ -51,6 +51,12 @@ spec:
           kind: OCIRepository
           name: pihole
         values:
+          resources:
+            requests:
+              memory: 256Mi
+            limits:
+              cpu: 200m
+              memory: 256Mi
           pihole:
             upstreamDns: "8.8.8.8;1.1.1.1"
           admin:
