@@ -63,6 +63,7 @@ spec:
             ingressClassName: traefik
             annotations:
               cert-manager.io/cluster-issuer: "${cert_issuer}"
+              traefik.ingress.kubernetes.io/router.middlewares: pihole-redirect-https@kubernetescrd
             hosts:
               - host: pihole.${basedomain}
                 paths:
@@ -72,3 +73,12 @@ spec:
               - hosts:
                   - pihole.${basedomain}
                 secretName: pihole-tls-secret
+    - apiVersion: traefik.io/v1alpha1
+      kind: Middleware
+      metadata:
+        name: redirect-https
+        namespace: << inputs.pihole_chart.provider.namespace >>
+      spec:
+        redirectScheme:
+          scheme: https
+          permanent: true

@@ -22,6 +22,7 @@ spec:
         namespace: flux-system
         annotations:
           cert-manager.io/cluster-issuer: "${cert_issuer}"
+          traefik.ingress.kubernetes.io/router.middlewares: flux-system-redirect-https@kubernetescrd
       spec:
         ingressClassName: traefik
         rules:
@@ -39,3 +40,12 @@ spec:
           - hosts:
               - flux.${basedomain}
             secretName: flux-web-tls-secret
+    - apiVersion: traefik.io/v1alpha1
+      kind: Middleware
+      metadata:
+        name: redirect-https
+        namespace: flux-system
+      spec:
+        redirectScheme:
+          scheme: https
+          permanent: true

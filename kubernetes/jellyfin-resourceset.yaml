@@ -50,6 +50,7 @@ spec:
             className: traefik
             annotations:
               cert-manager.io/cluster-issuer: "${cert_issuer}"
+              traefik.ingress.kubernetes.io/router.middlewares: jellyfin-redirect-https@kubernetescrd
             hosts:
               - host: jellyfin.${basedomain}
                 paths:
@@ -76,3 +77,12 @@ spec:
               type: pvc
               storageClass: longhorn
               size: 500Gi
+    - apiVersion: traefik.io/v1alpha1
+      kind: Middleware
+      metadata:
+        name: redirect-https
+        namespace: jellyfin
+      spec:
+        redirectScheme:
+          scheme: https
+          permanent: true

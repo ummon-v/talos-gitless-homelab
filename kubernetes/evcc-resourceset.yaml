@@ -78,6 +78,7 @@ spec:
             className: traefik
             annotations:
               cert-manager.io/cluster-issuer: "${cert_issuer}"
+              traefik.ingress.kubernetes.io/router.middlewares: evcc-redirect-https@kubernetescrd
             hosts:
               - host: evcc.${basedomain}
                 paths:
@@ -100,3 +101,12 @@ spec:
             accessMode: ReadWriteOnce
             size: 1Gi
             databasePath: /root/.evcc/evcc.db
+    - apiVersion: traefik.io/v1alpha1
+      kind: Middleware
+      metadata:
+        name: redirect-https
+        namespace: << inputs.evcc_chart.provider.namespace >>
+      spec:
+        redirectScheme:
+          scheme: https
+          permanent: true
