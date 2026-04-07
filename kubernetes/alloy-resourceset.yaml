@@ -62,6 +62,10 @@ spec:
                     source_labels = ["__meta_kubernetes_pod_container_name"]
                     target_label  = "container"
                   }
+                  rule {
+                    source_labels = ["__meta_kubernetes_pod_node_name"]
+                    target_label  = "node"
+                  }
                 }
 
                 loki.source.kubernetes "pods" {
@@ -74,6 +78,10 @@ spec:
                     url = "http://loki-gateway.observability.svc.cluster.local/loki/api/v1/push"
                   }
                 }
+          serviceAccount:
+            create: true
+          rbac:
+            create: true
           controller:
             type: daemonset
             resources:
