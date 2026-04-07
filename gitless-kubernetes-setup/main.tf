@@ -340,6 +340,11 @@ resource "kubernetes_namespace_v1" "observability" {
 
   metadata {
     name = "observability"
+    labels = {
+      "pod-security.kubernetes.io/enforce" = "privileged"
+      "pod-security.kubernetes.io/audit"   = "privileged"
+      "pod-security.kubernetes.io/warn"    = "privileged"
+    }
   }
 
   lifecycle {
@@ -359,6 +364,13 @@ resource "kubectl_manifest" "alloy_resourceset" {
 
   wait      = true
   yaml_body = file("${path.module}/kubernetes/alloy-resourceset.yaml")
+}
+
+resource "kubectl_manifest" "radeon_exporter_resourceset" {
+  depends_on = [kubernetes_namespace_v1.observability]
+
+  wait      = true
+  yaml_body = file("${path.module}/kubernetes/radeon-exporter-resourceset.yaml")
 }
 
 resource "kubectl_manifest" "prometheus_resourceset" {

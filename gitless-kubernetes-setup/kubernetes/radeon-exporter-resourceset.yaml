@@ -1,0 +1,72 @@
+apiVersion: fluxcd.controlplane.io/v1
+kind: ResourceSet
+metadata:
+  name: radeon-exporter
+  namespace: observability
+  annotations:
+    fluxcd.controlplane.io/reconcile: "enabled"
+    fluxcd.controlplane.io/reconcileEvery: "30m"
+    fluxcd.controlplane.io/reconcileTimeout: "5m"
+spec:
+  resources:
+    - apiVersion: apps/v1
+      kind: DaemonSet
+      metadata:
+        name: radeon-exporter
+        namespace: observability
+      spec:
+        selector:
+          matchLabels:
+            name: radeon-exporter
+        template:
+          metadata:
+            labels:
+              name: radeon-exporter
+          spec:
+            priorityClassName: system-node-critical
+            tolerations:
+              - key: CriticalAddonsOnly
+                operator: Exists
+            containers:
+              - name: radeon-exporter
+                image: docker.io/kmulvey/radeon_exporter:latest
+                ports:
+                  - name: metrics
+                    containerPort: 9200
+                    protocol: TCP
+                securityContext:
+                  allowPrivilegeEscalation: false
+                  capabilities:
+                    drop: ["ALL"]
+                resources:
+                  limits:
+                    memory: 64Mi
+                  requests:
+                    cpu: 50m
+                    memory: 32Mi
+                volumeMounts:
+                  - name: sys
+                    mountPath: /sys
+                    readOnly: true
+            volumes:
+              - name: sys
+                hostPath:
+                  path: /sys
+    - apiVersion: v1
+      kind: Service
+      metadata:
+        name: radeon-exporter
+        namespace: observability
+        annotations:
+          prometheus.io/scrape: "true"
+          prometheus.io/port: "9200"
+        labels:
+          name: radeon-exporter
+      spec:
+        selector:
+          name: radeon-exporter
+        ports:
+          - name: metrics
+            port: 9200
+            targetPort: metrics
+            protocol: TCP
