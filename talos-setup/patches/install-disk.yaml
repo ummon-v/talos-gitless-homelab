@@ -1,0 +1,5 @@
+machine:
+  install:
+    disk: /dev/sda
+    image: factory.talos.dev/metal-installer-secureboot/d9e6af8fc736b04dfea44526fd180fdc60c8d09916049561800518ae4d11fd7f:v1.12.5
+    wipe: false

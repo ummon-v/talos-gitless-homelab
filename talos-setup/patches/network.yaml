@@ -1,0 +1,14 @@
+machine:
+  network:
+    nameservers:
+      - 192.168.1.1
+    interfaces:
+      - interface: enp2s0
+        addresses:
+          - 192.168.1.201/24
+        routes:
+          - network: 0.0.0.0/0
+            gateway: 192.168.1.1
+  time:
+    servers:
+      - pool.ntp.org
