@@ -57,6 +57,7 @@ spec:
             password: "${pihole_password}"
           serviceDns:
             type: LoadBalancer
+            externalTrafficPolicy: Local
           ingress:
             enabled: true
             ingressClassName: traefik
