@@ -71,6 +71,292 @@ spec:
                   url: http://loki-gateway.observability.svc.cluster.local
                   access: proxy
                   isDefault: false
+          dashboardProviders:
+            dashboardproviders.yaml:
+              apiVersion: 1
+              providers:
+                - name: default
+                  orgId: 1
+                  folder: ''
+                  type: file
+                  disableDeletion: false
+                  editable: true
+                  options:
+                    path: /var/lib/grafana/dashboards/default
+          dashboards:
+            default:
+              amd-gpu:
+                json: |
+                  {
+                    "annotations": { "list": [] },
+                    "editable": true,
+                    "fiscalYearStartMonth": 0,
+                    "graphTooltip": 1,
+                    "links": [],
+                    "panels": [
+                      {
+                        "title": "GPU Busy",
+                        "type": "gauge",
+                        "gridPos": { "h": 8, "w": 6, "x": 0, "y": 0 },
+                        "datasource": { "type": "prometheus", "uid": "prometheus" },
+                        "fieldConfig": {
+                          "defaults": {
+                            "unit": "percent",
+                            "min": 0,
+                            "max": 100,
+                            "thresholds": {
+                              "steps": [
+                                { "color": "green", "value": null },
+                                { "color": "yellow", "value": 50 },
+                                { "color": "red", "value": 80 }
+                              ]
+                            }
+                          },
+                          "overrides": []
+                        },
+                        "targets": [
+                          {
+                            "expr": "radeon_exporter_gpu_busy_percent",
+                            "legendFormat": "{{ card_id }}",
+                            "refId": "A"
+                          }
+                        ]
+                      },
+                      {
+                        "title": "VRAM Used",
+                        "type": "gauge",
+                        "gridPos": { "h": 8, "w": 6, "x": 6, "y": 0 },
+                        "datasource": { "type": "prometheus", "uid": "prometheus" },
+                        "fieldConfig": {
+                          "defaults": {
+                            "unit": "bytes",
+                            "min": 0,
+                            "thresholds": {
+                              "steps": [
+                                { "color": "green", "value": null },
+                                { "color": "yellow", "value": 0.5 },
+                                { "color": "red", "value": 0.8 }
+                              ]
+                            }
+                          },
+                          "overrides": []
+                        },
+                        "targets": [
+                          {
+                            "expr": "radeon_exporter_mem_info_vram_used",
+                            "legendFormat": "{{ card_id }}",
+                            "refId": "A"
+                          }
+                        ]
+                      },
+                      {
+                        "title": "Overall Usage",
+                        "type": "timeseries",
+                        "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+                        "datasource": { "type": "prometheus", "uid": "prometheus" },
+                        "fieldConfig": {
+                          "defaults": {
+                            "unit": "percent",
+                            "min": 0,
+                            "max": 100,
+                            "color": { "mode": "palette-classic" },
+                            "custom": {
+                              "fillOpacity": 20,
+                              "lineWidth": 2,
+                              "spanNulls": false
+                            }
+                          },
+                          "overrides": []
+                        },
+                        "targets": [
+                          {
+                            "expr": "radeon_exporter_gpu_busy_percent",
+                            "legendFormat": "GPU %",
+                            "refId": "A"
+                          },
+                          {
+                            "expr": "radeon_exporter_mem_busy_percent",
+                            "legendFormat": "Memory %",
+                            "refId": "B"
+                          }
+                        ]
+                      },
+                      {
+                        "title": "VRAM",
+                        "type": "timeseries",
+                        "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+                        "datasource": { "type": "prometheus", "uid": "prometheus" },
+                        "fieldConfig": {
+                          "defaults": {
+                            "unit": "bytes",
+                            "color": { "mode": "palette-classic" },
+                            "custom": {
+                              "fillOpacity": 20,
+                              "lineWidth": 2,
+                              "spanNulls": false
+                            }
+                          },
+                          "overrides": []
+                        },
+                        "targets": [
+                          {
+                            "expr": "radeon_exporter_mem_info_vram_used",
+                            "legendFormat": "Used",
+                            "refId": "A"
+                          },
+                          {
+                            "expr": "radeon_exporter_mem_info_vram_total",
+                            "legendFormat": "Total",
+                            "refId": "B"
+                          }
+                        ]
+                      },
+                      {
+                        "title": "Clock Speeds",
+                        "type": "timeseries",
+                        "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+                        "datasource": { "type": "prometheus", "uid": "prometheus" },
+                        "fieldConfig": {
+                          "defaults": {
+                            "unit": "hertz",
+                            "color": { "mode": "palette-classic" },
+                            "custom": {
+                              "fillOpacity": 20,
+                              "lineWidth": 2,
+                              "spanNulls": false
+                            }
+                          },
+                          "overrides": []
+                        },
+                        "targets": [
+                          {
+                            "expr": "radeon_exporter_freq1_input",
+                            "legendFormat": "GPU Clock",
+                            "refId": "A"
+                          },
+                          {
+                            "expr": "radeon_exporter_freq2_input",
+                            "legendFormat": "Memory Clock",
+                            "refId": "B"
+                          }
+                        ]
+                      },
+                      {
+                        "title": "GTT Memory",
+                        "type": "timeseries",
+                        "gridPos": { "h": 8, "w": 12, "x": 0, "y": 16 },
+                        "datasource": { "type": "prometheus", "uid": "prometheus" },
+                        "fieldConfig": {
+                          "defaults": {
+                            "unit": "bytes",
+                            "color": { "mode": "palette-classic" },
+                            "custom": {
+                              "fillOpacity": 20,
+                              "lineWidth": 2,
+                              "spanNulls": false
+                            }
+                          },
+                          "overrides": []
+                        },
+                        "targets": [
+                          {
+                            "expr": "radeon_exporter_mem_info_gtt_used",
+                            "legendFormat": "Used",
+                            "refId": "A"
+                          },
+                          {
+                            "expr": "radeon_exporter_mem_info_gtt_total",
+                            "legendFormat": "Total",
+                            "refId": "B"
+                          }
+                        ]
+                      },
+                      {
+                        "title": "Power Consumption",
+                        "type": "timeseries",
+                        "gridPos": { "h": 8, "w": 12, "x": 12, "y": 16 },
+                        "datasource": { "type": "prometheus", "uid": "prometheus" },
+                        "fieldConfig": {
+                          "defaults": {
+                            "unit": "watt",
+                            "color": { "mode": "palette-classic" },
+                            "custom": {
+                              "fillOpacity": 20,
+                              "lineWidth": 2,
+                              "spanNulls": false
+                            }
+                          },
+                          "overrides": []
+                        },
+                        "targets": [
+                          {
+                            "expr": "radeon_exporter_power1_input",
+                            "legendFormat": "Power",
+                            "refId": "A"
+                          }
+                        ]
+                      },
+                      {
+                        "title": "Temperature",
+                        "type": "timeseries",
+                        "gridPos": { "h": 8, "w": 12, "x": 0, "y": 24 },
+                        "datasource": { "type": "prometheus", "uid": "prometheus" },
+                        "fieldConfig": {
+                          "defaults": {
+                            "unit": "celsius",
+                            "color": { "mode": "palette-classic" },
+                            "custom": {
+                              "fillOpacity": 20,
+                              "lineWidth": 2,
+                              "spanNulls": false
+                            }
+                          },
+                          "overrides": []
+                        },
+                        "targets": [
+                          {
+                            "expr": "radeon_exporter_temp1_input / 1000",
+                            "legendFormat": "GPU Temp",
+                            "refId": "A"
+                          }
+                        ]
+                      },
+                      {
+                        "title": "Voltage",
+                        "type": "timeseries",
+                        "gridPos": { "h": 8, "w": 12, "x": 12, "y": 24 },
+                        "datasource": { "type": "prometheus", "uid": "prometheus" },
+                        "fieldConfig": {
+                          "defaults": {
+                            "unit": "mvolt",
+                            "color": { "mode": "palette-classic" },
+                            "custom": {
+                              "fillOpacity": 20,
+                              "lineWidth": 2,
+                              "spanNulls": false
+                            }
+                          },
+                          "overrides": []
+                        },
+                        "targets": [
+                          {
+                            "expr": "radeon_exporter_in0_input",
+                            "legendFormat": "vddgfx",
+                            "refId": "A"
+                          },
+                          {
+                            "expr": "radeon_exporter_in1_input",
+                            "legendFormat": "vddnb",
+                            "refId": "B"
+                          }
+                        ]
+                      }
+                    ],
+                    "schemaVersion": 39,
+                    "time": { "from": "now-6h", "to": "now" },
+                    "title": "AMD GPU",
+                    "uid": "amd-gpu-monitoring"
+                  }
           ingress:
             enabled: true
             ingressClassName: traefik
