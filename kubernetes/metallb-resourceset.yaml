@@ -37,15 +37,15 @@ spec:
           controller:
             resources:
               requests:
+                cpu: 100m
                 memory: 32Mi
               limits:
-                cpu: 100m
                 memory: 32Mi
           speaker:
             ignoreExcludeLB: true
             resources:
               requests:
+                cpu: 100m
                 memory: 32Mi
               limits:
-                cpu: 100m
                 memory: 32Mi

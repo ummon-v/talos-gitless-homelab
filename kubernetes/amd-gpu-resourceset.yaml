@@ -36,10 +36,9 @@ spec:
                     drop: ["ALL"]
                 resources:
                   limits:
-                    cpu: 100m
                     memory: 64Mi
                   requests:
-                    cpu: 50m
+                    cpu: 100m
                     memory: 32Mi
                 volumeMounts:
                   - name: dp

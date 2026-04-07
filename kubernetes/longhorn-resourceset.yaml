@@ -43,23 +43,23 @@ spec:
           longhornManager:
             resources:
               requests:
+                cpu: 100m
                 memory: 128Mi
               limits:
-                cpu: 500m
                 memory: 128Mi
           longhornDriver:
             resources:
               requests:
+                cpu: 100m
                 memory: 64Mi
               limits:
-                cpu: 250m
                 memory: 64Mi
           longhornUI:
             resources:
               requests:
+                cpu: 100m
                 memory: 32Mi
               limits:
-                cpu: 100m
                 memory: 32Mi
           persistence:
             defaultClassReplicaCount: 1

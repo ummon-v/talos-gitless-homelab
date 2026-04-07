@@ -62,7 +62,7 @@ spec:
                 secretName: jellyfin-tls-secret
           resources:
             requests:
-              cpu: 1
+              cpu: 100m
               memory: 4Gi
             limits:
               memory: 4Gi
