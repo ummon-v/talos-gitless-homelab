@@ -43,11 +43,3 @@ spec:
           persistence:
             defaultClassReplicaCount: 1
             reclaimPolicy: Retain
-          ingress:
-            enabled: true
-            ingressClassName: traefik
-            host: longhorn.${basedomain}
-            tls: true
-            tlsSecret: longhorn-tls-secret
-            annotations:
-              cert-manager.io/cluster-issuer: "${cert_issuer}"
