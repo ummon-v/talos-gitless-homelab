@@ -1,0 +1,102 @@
+apiVersion: fluxcd.controlplane.io/v1
+kind: ResourceSet
+metadata:
+  name: evcc
+  namespace: evcc
+  annotations:
+    fluxcd.controlplane.io/reconcile: "enabled"
+    fluxcd.controlplane.io/reconcileEvery: "30m"
+    fluxcd.controlplane.io/reconcileTimeout: "5m"
+spec:
+  dependsOn:
+    - apiVersion: fluxcd.controlplane.io/v1
+      kind: ResourceSet
+      name: traefik
+      namespace: traefik
+      ready: true
+    - apiVersion: fluxcd.controlplane.io/v1
+      kind: ResourceSet
+      name: longhorn
+      namespace: longhorn-system
+      ready: true
+  inputStrategy:
+    name: Permute
+  inputsFrom:
+    - kind: ResourceSetInputProvider
+      name: evcc-chart
+  resources:
+    - apiVersion: source.toolkit.fluxcd.io/v1
+      kind: OCIRepository
+      metadata:
+        name: evcc
+        namespace: << inputs.evcc_chart.provider.namespace >>
+      spec:
+        interval: 10m
+        url: oci://codeberg.org/ummon/helm-charts/evcc
+        layerSelector:
+          mediaType: "application/vnd.cncf.helm.chart.content.v1.tar+gzip"
+          operation: copy
+        ref:
+          tag: << inputs.evcc_chart.tag >>
+    - apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      metadata:
+        name: evcc
+        namespace: << inputs.evcc_chart.provider.namespace >>
+      spec:
+        interval: 30m
+        timeout: 20m
+        releaseName: evcc
+        chartRef:
+          kind: OCIRepository
+          name: evcc
+        values:
+          image:
+            registry: codeberg.org
+            repository: ummon/evcc
+            tag: "v0.303.0-u"
+          config: |
+            ${indent(12, evcc_config)}
+          service:
+            type: LoadBalancer
+            port: 80
+            ports:
+              mdns:
+                enabled: false
+              eebus:
+                enabled: false
+              keba:
+                enabled: false
+              ocpp:
+                enabled: true
+              modbusUdp:
+                enabled: false
+              sma:
+                enabled: false
+          ingress:
+            enabled: true
+            className: traefik
+            annotations:
+              cert-manager.io/cluster-issuer: "${cert_issuer}"
+            hosts:
+              - host: evcc.${basedomain}
+                paths:
+                  - path: /
+                    pathType: Prefix
+            tls:
+              - hosts:
+                  - evcc.${basedomain}
+                secretName: evcc-tls-secret
+          resources:
+            limits:
+              cpu: 100m
+              memory: 256Mi
+            requests:
+              cpu: 10m
+              memory: 128Mi
+          persistence:
+            enabled: true
+            storageClass: "longhorn"
+            accessMode: ReadWriteOnce
+            size: 1Gi
+            databasePath: /root/.evcc/evcc.db

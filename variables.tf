@@ -39,3 +39,9 @@ variable "acme_email" {
   description = "Email address for Let's Encrypt ACME registration"
   default     = "ummon@ummon.org"
 }
+
+variable "evcc_config" {
+  type        = string
+  description = "Configuration for EVCC"
+  sensitive   = true
+}

@@ -1,0 +1,13 @@
+apiVersion: fluxcd.controlplane.io/v1
+kind: ResourceSetInputProvider
+metadata:
+  name: evcc-chart
+  namespace: evcc
+  annotations:
+    fluxcd.controlplane.io/reconcileEvery: "15m"
+spec:
+  type: OCIArtifactTag
+  url: oci://codeberg.org/ummon/helm-charts/evcc
+  filter:
+    semver: "1.*"
+    limit: 1

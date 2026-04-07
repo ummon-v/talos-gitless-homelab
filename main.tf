@@ -300,3 +300,35 @@ resource "kubectl_manifest" "jellyfin_resourceset" {
     cert_issuer = "local-cert-issuer"
   })
 }
+
+# --- EVCC ---
+
+resource "kubernetes_namespace_v1" "evcc" {
+  depends_on = [helm_release.flux_instance]
+
+  metadata {
+    name = "evcc"
+  }
+
+  lifecycle {
+    ignore_changes = [metadata]
+  }
+}
+
+resource "kubectl_manifest" "evcc_resourcesetinputprovider" {
+  depends_on = [kubernetes_namespace_v1.evcc]
+
+  wait      = true
+  yaml_body = file("${path.module}/kubernetes/evcc-resourcesetinputprovider.yaml")
+}
+
+resource "kubectl_manifest" "evcc_resourceset" {
+  depends_on = [kubectl_manifest.evcc_resourcesetinputprovider]
+
+  wait = true
+  yaml_body = templatefile("${path.module}/kubernetes/evcc-resourceset.yaml", {
+    basedomain  = var.basedomain
+    cert_issuer = "local-cert-issuer"
+    evcc_config = var.evcc_config
+  })
+}
