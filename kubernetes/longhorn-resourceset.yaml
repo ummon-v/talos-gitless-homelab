@@ -44,9 +44,9 @@ spec:
             resources:
               requests:
                 cpu: 100m
-                memory: 128Mi
+                memory: 256Mi
               limits:
-                memory: 128Mi
+                memory: 256Mi
           longhornDriver:
             resources:
               requests:
@@ -55,12 +55,7 @@ spec:
               limits:
                 memory: 64Mi
           longhornUI:
-            resources:
-              requests:
-                cpu: 100m
-                memory: 32Mi
-              limits:
-                memory: 32Mi
+            replicas: 0
           persistence:
             defaultClassReplicaCount: 1
             reclaimPolicy: Retain

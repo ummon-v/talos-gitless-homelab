@@ -45,6 +45,8 @@ spec:
               kind: HelmRepository
               name: jellyfin
         values:
+          deploymentStrategy:
+            type: Recreate
           ingress:
             enabled: true
             className: traefik
