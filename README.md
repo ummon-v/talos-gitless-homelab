@@ -1,4 +1,4 @@
-# local-talos-kubernetes
+# Talos Gitless Kubernetes Homelab
 
 Single-node Talos Linux Kubernetes cluster running on a **NiPoGi Pinova P1** mini PC (AMD Ryzen 3 3300U, 4C/4T up to 3.5 GHz, Radeon Vega Graphics, 16 GB DDR4, 1 TB SSD, WiFi 5, Bluetooth 4.2) deployed as a bare-metal homeserver on the local network.
 
