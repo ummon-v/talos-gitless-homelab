@@ -48,3 +48,5 @@ spec:
         values:
           service:
             type: LoadBalancer
+            spec:
+              loadBalancerIP: "192.168.1.202"
