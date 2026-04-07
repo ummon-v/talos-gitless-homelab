@@ -332,3 +332,52 @@ resource "kubectl_manifest" "evcc_resourceset" {
     evcc_config = var.evcc_config
   })
 }
+
+# --- Observability ---
+
+resource "kubernetes_namespace_v1" "observability" {
+  depends_on = [helm_release.flux_instance]
+
+  metadata {
+    name = "observability"
+  }
+
+  lifecycle {
+    ignore_changes = [metadata]
+  }
+}
+
+resource "kubectl_manifest" "loki_resourceset" {
+  depends_on = [kubernetes_namespace_v1.observability]
+
+  wait      = true
+  yaml_body = file("${path.module}/kubernetes/loki-resourceset.yaml")
+}
+
+resource "kubectl_manifest" "alloy_resourceset" {
+  depends_on = [kubectl_manifest.loki_resourceset]
+
+  wait      = true
+  yaml_body = file("${path.module}/kubernetes/alloy-resourceset.yaml")
+}
+
+resource "kubectl_manifest" "prometheus_resourceset" {
+  depends_on = [kubernetes_namespace_v1.observability]
+
+  wait      = true
+  yaml_body = file("${path.module}/kubernetes/prometheus-resourceset.yaml")
+}
+
+resource "kubectl_manifest" "grafana_resourceset" {
+  depends_on = [
+    kubectl_manifest.loki_resourceset,
+    kubectl_manifest.prometheus_resourceset
+  ]
+
+  wait = true
+  yaml_body = templatefile("${path.module}/kubernetes/grafana-resourceset.yaml", {
+    basedomain       = var.basedomain
+    cert_issuer      = "local-cert-issuer"
+    grafana_password = var.grafana_password
+  })
+}

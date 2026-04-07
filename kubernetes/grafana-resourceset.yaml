@@ -1,0 +1,94 @@
+apiVersion: fluxcd.controlplane.io/v1
+kind: ResourceSet
+metadata:
+  name: grafana
+  namespace: observability
+  annotations:
+    fluxcd.controlplane.io/reconcile: "enabled"
+    fluxcd.controlplane.io/reconcileEvery: "30m"
+    fluxcd.controlplane.io/reconcileTimeout: "5m"
+spec:
+  dependsOn:
+    - apiVersion: fluxcd.controlplane.io/v1
+      kind: ResourceSet
+      name: loki
+      namespace: observability
+      ready: true
+    - apiVersion: fluxcd.controlplane.io/v1
+      kind: ResourceSet
+      name: prometheus
+      namespace: observability
+      ready: true
+    - apiVersion: fluxcd.controlplane.io/v1
+      kind: ResourceSet
+      name: traefik
+      namespace: traefik
+      ready: true
+  resources:
+    - apiVersion: source.toolkit.fluxcd.io/v1
+      kind: HelmRepository
+      metadata:
+        name: grafana
+        namespace: observability
+      spec:
+        interval: 10m
+        url: https://grafana.github.io/helm-charts
+    - apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      metadata:
+        name: grafana
+        namespace: observability
+      spec:
+        interval: 30m
+        timeout: 20m
+        releaseName: grafana
+        chart:
+          spec:
+            chart: grafana
+            version: "8.*"
+            sourceRef:
+              kind: HelmRepository
+              name: grafana
+        values:
+          adminPassword: "${grafana_password}"
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              memory: 128Mi
+          datasources:
+            datasources.yaml:
+              apiVersion: 1
+              datasources:
+                - name: Prometheus
+                  type: prometheus
+                  url: http://prometheus-server.observability.svc.cluster.local
+                  access: proxy
+                  isDefault: true
+                - name: Loki
+                  type: loki
+                  url: http://loki-gateway.observability.svc.cluster.local
+                  access: proxy
+                  isDefault: false
+          ingress:
+            enabled: true
+            ingressClassName: traefik
+            annotations:
+              cert-manager.io/cluster-issuer: "${cert_issuer}"
+              traefik.ingress.kubernetes.io/router.middlewares: observability-redirect-https@kubernetescrd
+            hosts:
+              - grafana.${basedomain}
+            tls:
+              - hosts:
+                  - grafana.${basedomain}
+                secretName: grafana-tls-secret
+    - apiVersion: traefik.io/v1alpha1
+      kind: Middleware
+      metadata:
+        name: redirect-https
+        namespace: observability
+      spec:
+        redirectScheme:
+          scheme: https
+          permanent: true

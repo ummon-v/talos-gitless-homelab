@@ -45,3 +45,9 @@ variable "evcc_config" {
   description = "Configuration for EVCC"
   sensitive   = true
 }
+
+variable "grafana_password" {
+  type        = string
+  description = "Grafana admin password"
+  sensitive   = true
+}
