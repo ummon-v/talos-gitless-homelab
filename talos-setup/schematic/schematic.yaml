@@ -6,4 +6,3 @@ customization:
       - siderolabs/iscsi-tools
       - siderolabs/realtek-firmware
       - siderolabs/util-linux-tools
-  bootloader: sd-boot
