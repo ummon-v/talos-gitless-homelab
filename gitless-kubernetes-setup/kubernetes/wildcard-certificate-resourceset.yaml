@@ -1,0 +1,35 @@
+apiVersion: fluxcd.controlplane.io/v1
+kind: ResourceSet
+metadata:
+  name: wildcard-certificate
+  namespace: cert-manager
+  annotations:
+    fluxcd.controlplane.io/reconcile: "enabled"
+    fluxcd.controlplane.io/reconcileEvery: "30m"
+    fluxcd.controlplane.io/reconcileTimeout: "5m"
+spec:
+  dependsOn:
+    - apiVersion: fluxcd.controlplane.io/v1
+      kind: ResourceSet
+      name: reflector
+      namespace: cert-manager
+      ready: true
+  resources:
+    - apiVersion: cert-manager.io/v1
+      kind: Certificate
+      metadata:
+        name: wildcard-tls
+        namespace: cert-manager
+      spec:
+        secretName: wildcard-tls
+        secretTemplate:
+          annotations:
+            reflector.v1.k8s.emberstack.com/reflection-allowed: "true"
+            reflector.v1.k8s.emberstack.com/reflection-auto-enabled: "true"
+        issuerRef:
+          name: local-cert-issuer
+          kind: ClusterIssuer
+        commonName: "*.${basedomain}"
+        dnsNames:
+          - "*.${basedomain}"
+          - "${basedomain}"
