@@ -130,7 +130,8 @@ Once the Talos cluster is running and `kubeconfig` is available, use the `gitles
 Always deployed:
 
 - **Flux** — GitOps operator
-- **Cert Manager** — TLS certificate management
+- **Cert Manager** — TLS certificate management (issues a single `*.${basedomain}` wildcard certificate shared by every ingress)
+- **Reflector** — Mirrors the wildcard TLS secret into every namespace that needs it
 - **Traefik** — Ingress controller
 - **MetalLB** — Bare-metal load balancer
 - **External DNS** — Dynamic DNS management
@@ -143,6 +144,16 @@ Optional (toggle via Terraform variables, all default `false`):
 - **Pi-hole** — DNS-level ad blocking — `enable_pihole`
 - **Jellyfin** — Media server — `enable_jellyfin`
 - **EVCC** — EV charging controller — `enable_evcc`
+
+### TLS Certificates
+
+A single wildcard certificate covers every ingress:
+
+- Cert Manager issues `*.${basedomain}` (and the apex) via Let's Encrypt with a Cloudflare DNS-01 solver, storing it in the `cert-manager/wildcard-tls` Secret.
+- Reflector mirrors that Secret into every namespace via `reflector.v1.k8s.emberstack.com/reflection-auto-enabled` annotations.
+- Each ingress simply references `secretName: wildcard-tls` — no per-service `Certificate` or `cert-manager.io/cluster-issuer` annotation is needed.
+
+Adding a new service therefore costs no ACME order and no Let's Encrypt rate-limit budget.
 
 ### Configuration
 

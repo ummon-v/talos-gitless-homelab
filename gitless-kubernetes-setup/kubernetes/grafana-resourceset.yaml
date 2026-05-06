@@ -361,14 +361,13 @@ spec:
             enabled: true
             ingressClassName: traefik
             annotations:
-              cert-manager.io/cluster-issuer: "${cert_issuer}"
               traefik.ingress.kubernetes.io/router.middlewares: observability-redirect-https@kubernetescrd
             hosts:
               - grafana.${basedomain}
             tls:
               - hosts:
                   - grafana.${basedomain}
-                secretName: grafana-tls-secret
+                secretName: wildcard-tls
     - apiVersion: traefik.io/v1alpha1
       kind: Middleware
       metadata:

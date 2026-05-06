@@ -78,7 +78,6 @@ spec:
             enabled: true
             className: traefik
             annotations:
-              cert-manager.io/cluster-issuer: "${cert_issuer}"
               traefik.ingress.kubernetes.io/router.middlewares: evcc-redirect-https@kubernetescrd
             hosts:
               - host: evcc.${basedomain}
@@ -88,7 +87,7 @@ spec:
             tls:
               - hosts:
                   - evcc.${basedomain}
-                secretName: evcc-tls-secret
+                secretName: wildcard-tls
           resources:
             limits:
               memory: 256Mi

@@ -44,8 +44,7 @@ resource "kubectl_manifest" "flux_web" {
   depends_on = [helm_release.flux_instance]
 
   yaml_body = templatefile("${path.module}/kubernetes/flux-resourceset.yaml", {
-    basedomain  = var.basedomain
-    cert_issuer = "local-cert-issuer"
+    basedomain = var.basedomain
   })
 }
 
@@ -133,6 +132,25 @@ resource "kubectl_manifest" "certmanager_clusterissuer_resourceset" {
   wait = true
   yaml_body = templatefile("${path.module}/kubernetes/certmanager-clusterissuer-resourceset.yaml", {
     acme_email = var.acme_email
+  })
+}
+
+resource "kubectl_manifest" "reflector_resourceset" {
+  depends_on = [kubectl_manifest.certmanager_resourceset]
+
+  wait      = true
+  yaml_body = file("${path.module}/kubernetes/reflector-resourceset.yaml")
+}
+
+resource "kubectl_manifest" "wildcard_certificate_resourceset" {
+  depends_on = [
+    kubectl_manifest.certmanager_clusterissuer_resourceset,
+    kubectl_manifest.reflector_resourceset,
+  ]
+
+  wait = true
+  yaml_body = templatefile("${path.module}/kubernetes/wildcard-certificate-resourceset.yaml", {
+    basedomain = var.basedomain
   })
 }
 
@@ -227,10 +245,7 @@ resource "kubectl_manifest" "longhorn_resourceset" {
   depends_on = [kubernetes_namespace_v1.longhorn_system]
 
   wait = true
-  yaml_body = templatefile("${path.module}/kubernetes/longhorn-resourceset.yaml", {
-    basedomain  = var.basedomain
-    cert_issuer = "local-cert-issuer"
-  })
+  yaml_body = file("${path.module}/kubernetes/longhorn-resourceset.yaml")
 }
 
 # --- AMD GPU Device Plugin ---
@@ -279,7 +294,6 @@ resource "kubectl_manifest" "pihole_resourceset" {
     basedomain              = var.basedomain
     pihole_password         = var.pihole_password
     pihole_load_balancer_ip = var.pihole_load_balancer_ip
-    cert_issuer             = "local-cert-issuer"
   })
 }
 
@@ -304,8 +318,7 @@ resource "kubectl_manifest" "jellyfin_resourceset" {
 
   wait = true
   yaml_body = templatefile("${path.module}/kubernetes/jellyfin-resourceset.yaml", {
-    basedomain  = var.basedomain
-    cert_issuer = "local-cert-issuer"
+    basedomain = var.basedomain
   })
 }
 
@@ -339,7 +352,6 @@ resource "kubectl_manifest" "evcc_resourceset" {
   wait = true
   yaml_body = templatefile("${path.module}/kubernetes/evcc-resourceset.yaml", {
     basedomain            = var.basedomain
-    cert_issuer           = "local-cert-issuer"
     evcc_config           = var.evcc_config
     evcc_load_balancer_ip = var.evcc_load_balancer_ip
   })
@@ -401,7 +413,6 @@ resource "kubectl_manifest" "grafana_resourceset" {
   wait = true
   yaml_body = templatefile("${path.module}/kubernetes/grafana-resourceset.yaml", {
     basedomain       = var.basedomain
-    cert_issuer      = "local-cert-issuer"
     grafana_password = var.grafana_password
   })
 }

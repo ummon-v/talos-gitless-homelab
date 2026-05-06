@@ -51,7 +51,6 @@ spec:
             enabled: true
             className: traefik
             annotations:
-              cert-manager.io/cluster-issuer: "${cert_issuer}"
               traefik.ingress.kubernetes.io/router.middlewares: jellyfin-redirect-https@kubernetescrd
             hosts:
               - host: jellyfin.${basedomain}
@@ -61,7 +60,7 @@ spec:
             tls:
               - hosts:
                   - jellyfin.${basedomain}
-                secretName: jellyfin-tls-secret
+                secretName: wildcard-tls
           resources:
             requests:
               cpu: 100m

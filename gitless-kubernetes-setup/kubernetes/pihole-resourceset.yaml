@@ -69,7 +69,6 @@ spec:
             enabled: true
             ingressClassName: traefik
             annotations:
-              cert-manager.io/cluster-issuer: "${cert_issuer}"
               traefik.ingress.kubernetes.io/router.middlewares: pihole-redirect-https@kubernetescrd
             hosts:
               - host: pihole.${basedomain}
@@ -79,7 +78,7 @@ spec:
             tls:
               - hosts:
                   - pihole.${basedomain}
-                secretName: pihole-tls-secret
+                secretName: wildcard-tls
     - apiVersion: traefik.io/v1alpha1
       kind: Middleware
       metadata:
