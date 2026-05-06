@@ -1,14 +1,14 @@
 machine:
   network:
     nameservers:
-      - 192.168.1.1
+      - __GATEWAY__
     interfaces:
       - interface: enp2s0
         addresses:
-          - 192.168.1.201/24
+          - __NODE_IP__/__NODE_PREFIX__
         routes:
           - network: 0.0.0.0/0
-            gateway: 192.168.1.1
+            gateway: __GATEWAY__
   time:
     servers:
       - pool.ntp.org
