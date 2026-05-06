@@ -149,7 +149,7 @@ Optional (toggle via Terraform variables, all default `false`):
 
 A single wildcard certificate covers every ingress:
 
-- Cert Manager issues `*.${basedomain}` (and the apex) via Let's Encrypt with a Cloudflare DNS-01 solver, storing it in the `cert-manager/wildcard-tls` Secret.
+- Cert Manager issues `*.${basedomain}` (and the apex) via Let's Encrypt using the Hetzner DNS-01 webhook solver (`cert-manager-webhook-hetzner`), storing it in the `cert-manager/wildcard-tls` Secret.
 - Reflector mirrors that Secret into every namespace via `reflector.v1.k8s.emberstack.com/reflection-auto-enabled` annotations.
 - Each ingress simply references `secretName: wildcard-tls` — no per-service `Certificate` or `cert-manager.io/cluster-issuer` annotation is needed.
 
@@ -171,4 +171,4 @@ Common Terraform variables (see `gitless-kubernetes-setup/variables.tf` for the 
 | `enable_jellyfin` | Deploy Jellyfin | `false` |
 | `enable_evcc` | Deploy EVCC | `false` |
 
-The `basedomain` and `acme_email` defaults are placeholders — override them via tfvars with your actual domain and email. Sensitive values (`pihole_password`, `cloudflare_api_token`, `evcc_config`, `grafana_password`) must also be supplied via tfvars.
+The `basedomain` and `acme_email` defaults are placeholders — override them via tfvars with your actual domain and email. Sensitive values (`pihole_password`, `hetzner_dns_api_token`, `evcc_config`, `grafana_password`) must also be supplied via tfvars.
