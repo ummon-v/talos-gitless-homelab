@@ -149,7 +149,7 @@ Optional (toggle via Terraform variables, all default `false`):
 
 A single wildcard certificate covers every ingress:
 
-- Cert Manager issues `*.${basedomain}` (and the apex) via Let's Encrypt using the Hetzner DNS-01 webhook solver (`cert-manager-webhook-hetzner`), storing it in the `cert-manager/wildcard-tls` Secret.
+- Cert Manager issues `*.${basedomain}` (and the apex) via Let's Encrypt using the official Hetzner DNS-01 webhook solver (`hetzner/cert-manager-webhook-hetzner`, Hetzner Console / Cloud API), storing it in the `cert-manager/wildcard-tls` Secret. The zone must be managed in the Hetzner Console (`console.hetzner.com`) — the legacy DNS Console (`dns.hetzner.com`) is being shut down in May 2026.
 - Reflector mirrors that Secret into every namespace via `reflector.v1.k8s.emberstack.com/reflection-auto-enabled` annotations.
 - Each ingress simply references `secretName: wildcard-tls` — no per-service `Certificate` or `cert-manager.io/cluster-issuer` annotation is needed.
 

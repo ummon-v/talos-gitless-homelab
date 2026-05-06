@@ -120,7 +120,7 @@ resource "kubernetes_secret_v1" "hetzner_dns_api_token" {
   }
 
   data = {
-    api-key = var.hetzner_dns_api_token
+    token = var.hetzner_dns_api_token
   }
 
   type = "Opaque"
@@ -142,7 +142,6 @@ resource "kubectl_manifest" "certmanager_clusterissuer_resourceset" {
   wait = true
   yaml_body = templatefile("${path.module}/kubernetes/certmanager-clusterissuer-resourceset.yaml", {
     acme_email = var.acme_email
-    basedomain = var.basedomain
   })
 }
 
@@ -188,7 +187,7 @@ resource "kubernetes_secret_v1" "hetzner_dns_api_token_externaldns" {
   }
 
   data = {
-    api-key = var.hetzner_dns_api_token
+    token = var.hetzner_dns_api_token
   }
 
   type = "Opaque"

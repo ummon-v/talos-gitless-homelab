@@ -33,9 +33,9 @@ spec:
           solvers:
             - dns01:
                 webhook:
-                  groupName: acme.hetzner
+                  groupName: acme.hetzner.com
                   solverName: hetzner
                   config:
-                    secretName: hetzner-dns-api-token-secret
-                    zoneName: "${basedomain}"
-                    apiUrl: https://dns.hetzner.com/api/v1
+                    tokenSecretKeyRef:
+                      name: hetzner-dns-api-token-secret
+                      key: token
