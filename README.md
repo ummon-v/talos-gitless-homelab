@@ -116,6 +116,8 @@ Once the Talos cluster is running and `kubeconfig` is available, use the `gitles
 
 ### Managed Components
 
+Always deployed:
+
 - **Flux** — GitOps operator
 - **Cert Manager** — TLS certificate management
 - **Traefik** — Ingress controller
@@ -123,7 +125,27 @@ Once the Talos cluster is running and `kubeconfig` is available, use the `gitles
 - **External DNS** — Dynamic DNS management
 - **Longhorn** — Distributed block storage
 - **Prometheus, Grafana, Loki, Alloy** — Observability stack
-- **Pi-hole** — DNS-level ad blocking
-- **Jellyfin** — Media server
-- **EVCC** — EV charging controller
 - **AMD GPU** — GPU workload support
+
+Optional (toggle via Terraform variables, all default `false`):
+
+- **Pi-hole** — DNS-level ad blocking — `enable_pihole`
+- **Jellyfin** — Media server — `enable_jellyfin`
+- **EVCC** — EV charging controller — `enable_evcc`
+
+### Configuration
+
+Common Terraform variables (see `gitless-kubernetes-setup/variables.tf` for the full list):
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `basedomain` | Base domain for ingress resources | `ummon.org` |
+| `metallb_address_pool` | IP range advertised by MetalLB | `192.168.0.3-192.168.0.10` |
+| `traefik_load_balancer_ip` | Load balancer IP for Traefik ingress | `192.168.0.3` |
+| `pihole_load_balancer_ip` | Load balancer IP for Pi-hole DNS | `192.168.0.4` |
+| `evcc_load_balancer_ip` | Load balancer IP for EVCC | `192.168.0.5` |
+| `enable_pihole` | Deploy Pi-hole | `false` |
+| `enable_jellyfin` | Deploy Jellyfin | `false` |
+| `enable_evcc` | Deploy EVCC | `false` |
+
+Sensitive values (`pihole_password`, `cloudflare_api_token`, `evcc_config`, `grafana_password`) must be supplied via tfvars.
