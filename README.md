@@ -13,19 +13,8 @@ The setup is split into two phases:
 
 ### Prerequisites
 
-- [talosctl](https://www.talos.dev/v1.12/introduction/getting-started/) installed
-- Target node booted with the Talos ISO (see [Talos Image](#talos-image) below)
+- [talosctl](https://www.talos.dev/v1.13/introduction/getting-started/) installed
 - Network connectivity to the node
-
-### Talos Image
-
-This setup uses a pre-built Talos secure boot image with AMD GPU support (extensions: `siderolabs/amdgpu`, `siderolabs/amd-ucode`):
-
-```
-factory.talos.dev/metal-installer-secureboot/d9e6af8fc736b04dfea44526fd180fdc60c8d09916049561800518ae4d11fd7f:v1.12.5
-```
-
-Download the ISO from [factory.talos.dev](https://factory.talos.dev) using the schematic ID above.
 
 ### Configuration
 
@@ -34,8 +23,6 @@ Before deploying, customize these files for your environment:
 | File | What to change |
 |------|---------------|
 | `Makefile` | `NODE_IP` — set to your node's IP address |
-| `patches/network.yaml` | Interface name, IP address, gateway, DNS servers |
-| `patches/install-disk.yaml` | Disk path if different from `/dev/nvme0n1` |
 
 ### Deployment
 
@@ -83,6 +70,44 @@ To change patches and re-apply:
 2. Run `make generate-config` (secrets are preserved)
 3. Run `make apply`
 
+### Updating Talos or Kubernetes Version
+
+Versions are pinned at the top of `talos-setup/Makefile`:
+
+- `TALOS_VERSION` — Talos OS version (also feeds `INSTALLER_IMAGE`)
+- `KUBERNETES_VERSION` — Kubernetes version baked into the generated config
+
+#### Upgrade Talos
+
+```bash
+# 1. Bump TALOS_VERSION in talos-setup/Makefile
+# 2. Regenerate machine configs so the new version is reflected
+make generate-config
+
+# 3. Upgrade the running node to the new installer image
+#    (node installs the new image and reboots)
+make upgrade-talos
+
+# 4. Re-apply the regenerated config
+make apply
+```
+
+#### Upgrade Kubernetes
+
+```bash
+# 1. Bump KUBERNETES_VERSION in talos-setup/Makefile
+# 2. Regenerate machine configs
+make generate-config
+
+# 3. Apply the regenerated config
+make apply
+
+# 4. Roll the Kubernetes control plane / kubelet to the new version
+make upgrade-k8s
+```
+
+After either upgrade, verify with `make health` and `kubectl --kubeconfig kubeconfig get nodes`.
+
 ---
 
 ## Phase 2 — Kubernetes Platform
@@ -102,34 +127,3 @@ Once the Talos cluster is running and `kubeconfig` is available, use the `gitles
 - **Jellyfin** — Media server
 - **EVCC** — EV charging controller
 - **AMD GPU** — GPU workload support
-
----
-
-## File Structure
-
-```
-├── talos-setup/
-│   ├── Makefile                          # Automation targets
-│   ├── patches/
-│   │   ├── allow-scheduling-on-cp.yaml   # Enable workloads on control plane
-│   │   ├── install-disk.yaml             # NVMe disk target
-│   │   ├── network.yaml                  # Static IP, DNS, NTP
-│   │   ├── amd-gpu.yaml                  # AMD GPU kernel module + installer image
-│   │   └── cluster-settings.yaml         # CNI, subnets, discovery
-│   ├── schematic/
-│   │   └── schematic.yaml                # Image Factory extensions definition
-│   ├── clusterconfig/                    # Generated (gitignored)
-│   └── secrets.yaml                      # Generated (gitignored, back up offline)
-│
-├── gitless-kubernetes-setup/
-│   ├── main.tf                           # Terraform configuration
-│   ├── versions.tf                       # Provider versions
-│   ├── variables.tf                      # Input variables
-│   └── kubernetes/                       # Resource sets for all managed components
-```
-
-## Security
-
-- `secrets.yaml` contains cluster PKI material — **back it up securely offline, never commit it**
-- `clusterconfig/` and `kubeconfig` are gitignored
-- Regenerating configs with `make generate-config` preserves cluster identity via `--with-secrets`
