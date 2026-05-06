@@ -18,11 +18,22 @@ The setup is split into two phases:
 
 ### Configuration
 
-Before deploying, customize these files for your environment:
+Cluster, node, and version settings live in `talos-setup/config.mk`. To override any value without modifying the committed file, create a gitignored `talos-setup/config.local.mk` containing only the variables you want to change:
 
-| File | What to change |
-|------|---------------|
-| `Makefile` | `NODE_IP` — set to your node's IP address |
+```makefile
+# talos-setup/config.local.mk
+NODE_IP := 10.0.0.5
+```
+
+| Variable | Description |
+|----------|-------------|
+| `CLUSTER_NAME` | Talos cluster name |
+| `TALOS_VERSION` | Talos OS version (also feeds `INSTALLER_IMAGE`) |
+| `KUBERNETES_VERSION` | Kubernetes version baked into the generated config |
+| `SCHEMATIC_ID` | Talos image factory schematic ID |
+| `NODE_IP` | Node IP address |
+| `NODE_PREFIX` | Node network prefix length |
+| `GATEWAY` | Network gateway |
 
 ### Deployment
 
@@ -72,7 +83,7 @@ To change patches and re-apply:
 
 ### Updating Talos or Kubernetes Version
 
-Versions are pinned at the top of `talos-setup/Makefile`:
+Versions are pinned in `talos-setup/config.mk` (or override in `talos-setup/config.local.mk`):
 
 - `TALOS_VERSION` — Talos OS version (also feeds `INSTALLER_IMAGE`)
 - `KUBERNETES_VERSION` — Kubernetes version baked into the generated config
@@ -80,7 +91,7 @@ Versions are pinned at the top of `talos-setup/Makefile`:
 #### Upgrade Talos
 
 ```bash
-# 1. Bump TALOS_VERSION in talos-setup/Makefile
+# 1. Bump TALOS_VERSION in talos-setup/config.mk (or config.local.mk)
 # 2. Regenerate machine configs so the new version is reflected
 make generate-config
 
@@ -95,7 +106,7 @@ make apply
 #### Upgrade Kubernetes
 
 ```bash
-# 1. Bump KUBERNETES_VERSION in talos-setup/Makefile
+# 1. Bump KUBERNETES_VERSION in talos-setup/config.mk (or config.local.mk)
 # 2. Regenerate machine configs
 make generate-config
 
@@ -139,7 +150,8 @@ Common Terraform variables (see `gitless-kubernetes-setup/variables.tf` for the 
 
 | Variable | Description | Default |
 |----------|-------------|---------|
-| `basedomain` | Base domain for ingress resources | `ummon.org` |
+| `basedomain` | Base domain for ingress resources | `domain.example` |
+| `acme_email` | Email address for Let's Encrypt ACME registration | `mail@domain.example` |
 | `metallb_address_pool` | IP range advertised by MetalLB | `192.168.0.3-192.168.0.10` |
 | `traefik_load_balancer_ip` | Load balancer IP for Traefik ingress | `192.168.0.3` |
 | `pihole_load_balancer_ip` | Load balancer IP for Pi-hole DNS | `192.168.0.4` |
@@ -148,4 +160,4 @@ Common Terraform variables (see `gitless-kubernetes-setup/variables.tf` for the 
 | `enable_jellyfin` | Deploy Jellyfin | `false` |
 | `enable_evcc` | Deploy EVCC | `false` |
 
-Sensitive values (`pihole_password`, `cloudflare_api_token`, `evcc_config`, `grafana_password`) must be supplied via tfvars.
+The `basedomain` and `acme_email` defaults are placeholders — override them via tfvars with your actual domain and email. Sensitive values (`pihole_password`, `cloudflare_api_token`, `evcc_config`, `grafana_password`) must also be supplied via tfvars.
