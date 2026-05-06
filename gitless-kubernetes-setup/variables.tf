@@ -13,7 +13,7 @@ variable "kubeconfig_context" {
 variable "basedomain" {
   type        = string
   description = "Base domain for ingress resources"
-  default     = "ummon.org"
+  default     = "domain.example"
 }
 
 variable "metallb_address_pool" {
@@ -73,7 +73,7 @@ variable "cloudflare_api_token" {
 variable "acme_email" {
   type        = string
   description = "Email address for Let's Encrypt ACME registration"
-  default     = "ummon@ummon.org"
+  default     = "mail@domain.example"
 }
 
 variable "evcc_config" {
