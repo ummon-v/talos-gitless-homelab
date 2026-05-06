@@ -111,27 +111,38 @@ resource "kubectl_manifest" "certmanager_resourceset" {
   yaml_body = file("${path.module}/kubernetes/certmanager-resourceset.yaml")
 }
 
-resource "kubernetes_secret_v1" "cloudflare_api_token" {
+resource "kubernetes_secret_v1" "hetzner_dns_api_token" {
   depends_on = [kubectl_manifest.certmanager_resourceset]
 
   metadata {
-    name      = "cloudflare-api-token-secret"
+    name      = "hetzner-dns-api-token-secret"
     namespace = "cert-manager"
   }
 
   data = {
-    api-token = var.cloudflare_api_token
+    api-key = var.hetzner_dns_api_token
   }
 
   type = "Opaque"
 }
 
+resource "kubectl_manifest" "certmanager_webhook_hetzner_resourceset" {
+  depends_on = [kubectl_manifest.certmanager_resourceset]
+
+  wait      = true
+  yaml_body = file("${path.module}/kubernetes/certmanager-webhook-hetzner-resourceset.yaml")
+}
+
 resource "kubectl_manifest" "certmanager_clusterissuer_resourceset" {
-  depends_on = [kubernetes_secret_v1.cloudflare_api_token]
+  depends_on = [
+    kubernetes_secret_v1.hetzner_dns_api_token,
+    kubectl_manifest.certmanager_webhook_hetzner_resourceset,
+  ]
 
   wait = true
   yaml_body = templatefile("${path.module}/kubernetes/certmanager-clusterissuer-resourceset.yaml", {
     acme_email = var.acme_email
+    basedomain = var.basedomain
   })
 }
 
@@ -168,23 +179,23 @@ resource "kubernetes_namespace_v1" "external_dns" {
   }
 }
 
-resource "kubernetes_secret_v1" "cloudflare_api_token_externaldns" {
+resource "kubernetes_secret_v1" "hetzner_dns_api_token_externaldns" {
   depends_on = [kubernetes_namespace_v1.external_dns]
 
   metadata {
-    name      = "cloudflare-api-token-secret"
+    name      = "hetzner-dns-api-token-secret"
     namespace = "external-dns"
   }
 
   data = {
-    api-token = var.cloudflare_api_token
+    api-key = var.hetzner_dns_api_token
   }
 
   type = "Opaque"
 }
 
 resource "kubectl_manifest" "externaldns_resourceset" {
-  depends_on = [kubernetes_secret_v1.cloudflare_api_token_externaldns]
+  depends_on = [kubernetes_secret_v1.hetzner_dns_api_token_externaldns]
 
   wait = true
   yaml_body = templatefile("${path.module}/kubernetes/externaldns-resourceset.yaml", {

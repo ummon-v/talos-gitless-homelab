@@ -64,9 +64,9 @@ variable "pihole_password" {
   sensitive   = true
 }
 
-variable "cloudflare_api_token" {
+variable "hetzner_dns_api_token" {
   type        = string
-  description = "Cloudflare API token for DNS-01 ACME challenge"
+  description = "Hetzner DNS API token used by cert-manager DNS-01 webhook and external-dns"
   sensitive   = true
 }
 
