@@ -245,6 +245,7 @@ resource "kubectl_manifest" "amd_gpu_resourceset" {
 # --- Pi-hole ---
 
 resource "kubernetes_namespace_v1" "pihole" {
+  count      = var.enable_pihole ? 1 : 0
   depends_on = [helm_release.flux_instance]
 
   metadata {
@@ -262,6 +263,7 @@ resource "kubernetes_namespace_v1" "pihole" {
 }
 
 resource "kubectl_manifest" "pihole_resourcesetinputprovider" {
+  count      = var.enable_pihole ? 1 : 0
   depends_on = [kubernetes_namespace_v1.pihole]
 
   wait      = true
@@ -269,6 +271,7 @@ resource "kubectl_manifest" "pihole_resourcesetinputprovider" {
 }
 
 resource "kubectl_manifest" "pihole_resourceset" {
+  count      = var.enable_pihole ? 1 : 0
   depends_on = [kubectl_manifest.pihole_resourcesetinputprovider]
 
   wait = true
@@ -283,6 +286,7 @@ resource "kubectl_manifest" "pihole_resourceset" {
 # --- Jellyfin ---
 
 resource "kubernetes_namespace_v1" "jellyfin" {
+  count      = var.enable_jellyfin ? 1 : 0
   depends_on = [helm_release.flux_instance]
 
   metadata {
@@ -295,6 +299,7 @@ resource "kubernetes_namespace_v1" "jellyfin" {
 }
 
 resource "kubectl_manifest" "jellyfin_resourceset" {
+  count      = var.enable_jellyfin ? 1 : 0
   depends_on = [kubernetes_namespace_v1.jellyfin]
 
   wait = true
@@ -307,6 +312,7 @@ resource "kubectl_manifest" "jellyfin_resourceset" {
 # --- EVCC ---
 
 resource "kubernetes_namespace_v1" "evcc" {
+  count      = var.enable_evcc ? 1 : 0
   depends_on = [helm_release.flux_instance]
 
   metadata {
@@ -319,6 +325,7 @@ resource "kubernetes_namespace_v1" "evcc" {
 }
 
 resource "kubectl_manifest" "evcc_resourcesetinputprovider" {
+  count      = var.enable_evcc ? 1 : 0
   depends_on = [kubernetes_namespace_v1.evcc]
 
   wait      = true
@@ -326,6 +333,7 @@ resource "kubectl_manifest" "evcc_resourcesetinputprovider" {
 }
 
 resource "kubectl_manifest" "evcc_resourceset" {
+  count      = var.enable_evcc ? 1 : 0
   depends_on = [kubectl_manifest.evcc_resourcesetinputprovider]
 
   wait = true

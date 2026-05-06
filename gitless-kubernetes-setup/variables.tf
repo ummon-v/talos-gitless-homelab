@@ -40,6 +40,24 @@ variable "evcc_load_balancer_ip" {
   default     = "192.168.0.5"
 }
 
+variable "enable_jellyfin" {
+  type        = bool
+  description = "Whether to deploy Jellyfin"
+  default     = false
+}
+
+variable "enable_evcc" {
+  type        = bool
+  description = "Whether to deploy EVCC"
+  default     = false
+}
+
+variable "enable_pihole" {
+  type        = bool
+  description = "Whether to deploy Pi-hole"
+  default     = false
+}
+
 variable "pihole_password" {
   type        = string
   description = "Pi-hole admin password"
