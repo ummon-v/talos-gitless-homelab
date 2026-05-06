@@ -12,6 +12,9 @@ secrets.yaml
 talosconfig
 kubeconfig
 
+# Local Make config overrides
+config.local.mk
+
 # Terraform
 *.tfvars
 .terraform/
