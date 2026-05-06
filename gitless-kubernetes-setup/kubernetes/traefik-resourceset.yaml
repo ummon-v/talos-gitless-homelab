@@ -55,4 +55,4 @@ spec:
           service:
             type: LoadBalancer
             spec:
-              loadBalancerIP: "192.168.1.202"
+              loadBalancerIP: "${traefik_load_balancer_ip}"

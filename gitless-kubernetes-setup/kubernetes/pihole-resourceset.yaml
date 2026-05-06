@@ -63,7 +63,7 @@ spec:
             password: "${pihole_password}"
           serviceDns:
             type: LoadBalancer
-            loadBalancerIP: "192.168.1.203"
+            loadBalancerIP: "${pihole_load_balancer_ip}"
             externalTrafficPolicy: Local
           ingress:
             enabled: true

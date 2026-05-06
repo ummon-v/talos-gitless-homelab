@@ -19,7 +19,25 @@ variable "basedomain" {
 variable "metallb_address_pool" {
   type        = string
   description = "IP address range for MetalLB"
-  default     = "192.168.1.202-192.168.1.209"
+  default     = "192.168.0.3-192.168.0.10"
+}
+
+variable "traefik_load_balancer_ip" {
+  type        = string
+  description = "Load balancer IP for Traefik ingress"
+  default     = "192.168.0.3"
+}
+
+variable "pihole_load_balancer_ip" {
+  type        = string
+  description = "Load balancer IP for Pi-hole DNS service"
+  default     = "192.168.0.4"
+}
+
+variable "evcc_load_balancer_ip" {
+  type        = string
+  description = "Load balancer IP for EVCC service"
+  default     = "192.168.0.5"
 }
 
 variable "pihole_password" {

@@ -54,12 +54,12 @@ spec:
           image:
             registry: codeberg.org
             repository: ummon/evcc
-            tag: "v0.303.0-u"
+            tag: "v0.303.4-u"
           config: |
             ${indent(12, evcc_config)}
           service:
             type: LoadBalancer
-            loadBalancerIP: "192.168.1.204"
+            loadBalancerIP: "${evcc_load_balancer_ip}"
             port: 80
             ports:
               mdns:

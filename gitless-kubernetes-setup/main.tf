@@ -198,8 +198,10 @@ resource "kubectl_manifest" "traefik_resourcesetinputprovider" {
 resource "kubectl_manifest" "traefik_resourceset" {
   depends_on = [kubectl_manifest.traefik_resourcesetinputprovider]
 
-  wait      = true
-  yaml_body = file("${path.module}/kubernetes/traefik-resourceset.yaml")
+  wait = true
+  yaml_body = templatefile("${path.module}/kubernetes/traefik-resourceset.yaml", {
+    traefik_load_balancer_ip = var.traefik_load_balancer_ip
+  })
 }
 
 # --- Longhorn ---
@@ -271,9 +273,10 @@ resource "kubectl_manifest" "pihole_resourceset" {
 
   wait = true
   yaml_body = templatefile("${path.module}/kubernetes/pihole-resourceset.yaml", {
-    basedomain      = var.basedomain
-    pihole_password = var.pihole_password
-    cert_issuer     = "local-cert-issuer"
+    basedomain              = var.basedomain
+    pihole_password         = var.pihole_password
+    pihole_load_balancer_ip = var.pihole_load_balancer_ip
+    cert_issuer             = "local-cert-issuer"
   })
 }
 
@@ -327,9 +330,10 @@ resource "kubectl_manifest" "evcc_resourceset" {
 
   wait = true
   yaml_body = templatefile("${path.module}/kubernetes/evcc-resourceset.yaml", {
-    basedomain  = var.basedomain
-    cert_issuer = "local-cert-issuer"
-    evcc_config = var.evcc_config
+    basedomain            = var.basedomain
+    cert_issuer           = "local-cert-issuer"
+    evcc_config           = var.evcc_config
+    evcc_load_balancer_ip = var.evcc_load_balancer_ip
   })
 }
 
