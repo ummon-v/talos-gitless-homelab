@@ -45,7 +45,8 @@ make generate-secrets
 make generate-config
 
 # 3. Boot the node with the Talos ISO, then apply config
-make apply
+#    (uses the maintenance-mode API; no talosconfig yet)
+make apply-initial
 
 # 4. Wait for the node to install and reboot, then bootstrap etcd
 make bootstrap

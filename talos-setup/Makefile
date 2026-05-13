@@ -7,7 +7,7 @@ ENDPOINT := https://$(NODE_IP):6443
 TALOSCONFIG := clusterconfig/talosconfig
 TALOSCTL_FLAGS := --nodes $(NODE_IP) --endpoints $(NODE_IP) --talosconfig $(TALOSCONFIG)
 
-.PHONY: generate-secrets generate-config apply bootstrap kubeconfig health dashboard upgrade-talos upgrade-k8s reset clean
+.PHONY: generate-secrets generate-config apply-initial apply bootstrap kubeconfig health dashboard upgrade-talos upgrade-k8s reset clean
 
 generate-secrets:
 	talosctl gen secrets -o secrets.yaml
@@ -33,8 +33,11 @@ generate-config: secrets.yaml
 		--output clusterconfig \
 		--force
 
+apply-initial:
+	talosctl apply-config --insecure --nodes $(NODE_IP) --endpoints $(NODE_IP) --file clusterconfig/controlplane.yaml
+
 apply:
-	talosctl apply-config --nodes $(NODE_IP) --file clusterconfig/controlplane.yaml
+	talosctl apply-config $(TALOSCTL_FLAGS) --file clusterconfig/controlplane.yaml
 
 bootstrap:
 	talosctl bootstrap $(TALOSCTL_FLAGS)
