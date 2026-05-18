@@ -9,5 +9,5 @@ spec:
   type: OCIArtifactTag
   url: oci://ghcr.io/helmforgedev/helm/pihole
   filter:
-    semver: "1.*"
+    semver: "2.*"
     limit: 1

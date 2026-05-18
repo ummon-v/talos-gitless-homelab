@@ -58,13 +58,24 @@ spec:
             limits:
               memory: 256Mi
           pihole:
-            upstreamDns: "8.8.8.8;1.1.1.1"
+            dnssec: true
+          gravity:
+            enabled: false
           admin:
             password: "${pihole_password}"
           serviceDns:
             type: LoadBalancer
             loadBalancerIP: "${pihole_load_balancer_ip}"
             externalTrafficPolicy: Local
+          unbound:
+            enabled: true
+            resources:
+              requests:
+                cpu: 50m
+                memory: 64Mi
+              limits:
+                cpu: 200m
+                memory: 128Mi
           ingress:
             enabled: true
             ingressClassName: traefik
