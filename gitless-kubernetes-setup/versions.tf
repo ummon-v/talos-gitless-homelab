@@ -4,19 +4,19 @@ terraform {
   required_providers {
     kubernetes = {
       source  = "hashicorp/kubernetes"
-      version = ">= 2.32.0"
+      version = ">= 3.1.0"
     }
     helm = {
       source  = "hashicorp/helm"
-      version = ">= 2.15.0"
+      version = ">= 3.1.0"
     }
     kubectl = {
       source  = "gavinbunney/kubectl"
-      version = ">= 1.14.0"
+      version = ">= 1.19.0"
     }
     http = {
       source  = "hashicorp/http"
-      version = ">= 3.0.0"
+      version = ">= 3.6.0"
     }
   }
 }
