@@ -76,6 +76,8 @@ spec:
               limits:
                 cpu: 200m
                 memory: 128Mi
+            extraConfig: |
+              ${indent(14, pihole_unbound_extra_config)}
           ingress:
             enabled: true
             ingressClassName: traefik

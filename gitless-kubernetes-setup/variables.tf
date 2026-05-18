@@ -64,6 +64,12 @@ variable "pihole_password" {
   sensitive   = true
 }
 
+variable "pihole_unbound_extra_config" {
+  type        = string
+  description = "Extra unbound configuration for Pi-hole"
+  default     = ""
+}
+
 variable "hetzner_dns_api_token" {
   type        = string
   description = "Hetzner DNS API token used by cert-manager DNS-01 webhook and external-dns"

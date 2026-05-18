@@ -301,9 +301,10 @@ resource "kubectl_manifest" "pihole_resourceset" {
 
   wait = true
   yaml_body = templatefile("${path.module}/kubernetes/pihole-resourceset.yaml", {
-    basedomain              = var.basedomain
-    pihole_password         = var.pihole_password
-    pihole_load_balancer_ip = var.pihole_load_balancer_ip
+    basedomain                  = var.basedomain
+    pihole_password             = var.pihole_password
+    pihole_load_balancer_ip     = var.pihole_load_balancer_ip
+    pihole_unbound_extra_config = var.pihole_unbound_extra_config
   })
 }
 
