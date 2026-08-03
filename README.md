@@ -173,3 +173,7 @@ Common Terraform variables (see `gitless-kubernetes-setup/variables.tf` for the 
 | `enable_evcc` | Deploy EVCC | `false` |
 
 The `basedomain` and `acme_email` defaults are placeholders — override them via tfvars with your actual domain and email. Sensitive values (`pihole_password`, `hetzner_dns_api_token`, `evcc_config`, `grafana_password`) must also be supplied via tfvars.
+
+## License
+
+This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
