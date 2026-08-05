@@ -30,6 +30,7 @@ generate-config: secrets.yaml
 		--config-patch @patches/hostname.yaml \
 		--config-patch @patches/longhorn.yaml \
 		--config-patch @patches/kubelet.yaml \
+		--config-patch @patches/kexec-disable.yaml \
 		--output clusterconfig \
 		--force
 
