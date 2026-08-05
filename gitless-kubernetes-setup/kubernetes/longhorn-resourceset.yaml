@@ -40,6 +40,9 @@ spec:
               kind: HelmRepository
               name: longhorn
         values:
+          defaultSettings:
+            nodeDrainPolicy: always-allow
+            detachManuallyAttachedVolumesWhenCordoned: true
           longhornManager:
             resources:
               requests:
