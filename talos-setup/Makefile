@@ -6,6 +6,7 @@ ENDPOINT := https://$(NODE_IP):6443
 
 TALOSCONFIG := clusterconfig/talosconfig
 TALOSCTL_FLAGS := --nodes $(NODE_IP) --endpoints $(NODE_IP) --talosconfig $(TALOSCONFIG)
+CLUSTER_TFVARS := ../gitless-kubernetes-setup/cluster.auto.tfvars
 
 .PHONY: generate-secrets generate-config apply-initial apply bootstrap kubeconfig health dashboard upgrade-talos upgrade-k8s reset clean
 
@@ -33,6 +34,7 @@ generate-config: secrets.yaml
 		--config-patch @patches/kexec-disable.yaml \
 		--output clusterconfig \
 		--force
+	printf 'kubeconfig_context = "admin@%s"\n' '$(CLUSTER_NAME)' > $(CLUSTER_TFVARS)
 
 apply-initial:
 	talosctl apply-config --insecure --nodes $(NODE_IP) --endpoints $(NODE_IP) --file clusterconfig/controlplane.yaml

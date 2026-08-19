@@ -6,8 +6,7 @@ variable "kubeconfig_path" {
 
 variable "kubeconfig_context" {
   type        = string
-  description = "Kubernetes context to use"
-  default     = "admin@local-talos"
+  description = "Kubernetes context to use, written to cluster.auto.tfvars by talos-setup's make generate-config"
 }
 
 variable "basedomain" {
