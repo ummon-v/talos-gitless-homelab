@@ -69,9 +69,6 @@ make dashboard
 
 # Reset node (destructive — wipes the node)
 make reset
-
-# Clean local generated files
-make clean
 ```
 
 ### Updating Configuration
@@ -139,6 +136,7 @@ Always deployed:
 - **Longhorn** — Distributed block storage
 - **Prometheus, Grafana, Loki, Alloy** — Observability stack
 - **AMD GPU** — GPU workload support
+- **Radeon Exporter** — Prometheus metrics for the AMD GPU
 
 Optional (toggle via Terraform variables, all default `false`):
 
@@ -169,6 +167,7 @@ Common Terraform variables (see `gitless-kubernetes-setup/variables.tf` for the 
 | `pihole_load_balancer_ip` | Load balancer IP for Pi-hole DNS | `192.168.0.4` |
 | `evcc_load_balancer_ip` | Load balancer IP for EVCC | `192.168.0.5` |
 | `enable_pihole` | Deploy Pi-hole | `false` |
+| `pihole_unbound_extra_config` | Extra unbound configuration for Pi-hole | `""` |
 | `enable_jellyfin` | Deploy Jellyfin | `false` |
 | `enable_evcc` | Deploy EVCC | `false` |
 
