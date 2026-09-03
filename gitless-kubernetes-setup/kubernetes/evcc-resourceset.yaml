@@ -54,7 +54,7 @@ spec:
           image:
             registry: codeberg.org
             repository: ummon/evcc
-            tag: "v0.312.1-u"
+            tag: "v0.315.0-u"
           config: |
             ${indent(12, evcc_config)}
           service:
