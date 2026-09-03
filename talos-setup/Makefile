@@ -8,7 +8,7 @@ TALOSCONFIG := clusterconfig/talosconfig
 TALOSCTL_FLAGS := --nodes $(NODE_IP) --endpoints $(NODE_IP) --talosconfig $(TALOSCONFIG)
 CLUSTER_TFVARS := ../gitless-kubernetes-setup/cluster.auto.tfvars
 
-.PHONY: generate-secrets generate-config apply-initial apply bootstrap kubeconfig health dashboard upgrade-talos upgrade-k8s reset clean
+.PHONY: generate-secrets generate-config apply-initial apply bootstrap kubeconfig health dashboard upgrade-talos upgrade-k8s reset
 
 generate-secrets:
 	talosctl gen secrets -o secrets.yaml
