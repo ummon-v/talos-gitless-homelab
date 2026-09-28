@@ -1,16 +1,22 @@
-machine:
-  sysctls:
+apiVersion: v1alpha1
+kind: KernelModuleConfig
+name: nvme_tcp
+---
+apiVersion: v1alpha1
+kind: KernelModuleConfig
+name: vfio_pci
+---
+apiVersion: v1alpha1
+kind: SysctlConfig
+params:
     vm.nr_hugepages: "1024"
-  kernel:
-    modules:
-      - name: nvme_tcp
-      - name: vfio_pci
-  kubelet:
-    extraMounts:
-      - destination: /var/lib/longhorn
-        type: bind
-        source: /var/lib/longhorn
-        options:
-          - bind
-          - rshared
-          - rw
+---
+# Talos 1.14 runs kubelet and pods in an isolated mount namespace, so
+# /var/lib/longhorn is no longer reachable from pods and the old kubelet
+# extraMounts no longer exist. A directory user volume at /var/mnt/longhorn
+# is the supported data path; Longhorn's defaultSettings.defaultDataPath
+# must point to it (see longhorn-resourceset.yaml).
+apiVersion: v1alpha1
+kind: UserVolumeConfig
+name: longhorn
+volumeType: directory

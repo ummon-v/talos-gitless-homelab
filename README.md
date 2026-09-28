@@ -79,6 +79,8 @@ To change patches and re-apply:
 2. Run `make generate-config` (secrets are preserved)
 3. Run `make apply`
 
+Since Talos 1.14 the patches use the multi-document config format (for example `LinkConfig`, `KubeletConfig`, `UnattendedInstallConfig`); the old v1alpha1 fields (`machine.install`, `machine.kubelet`, `machine.network.nameservers`, `cluster.network`, ...) are mutually exclusive with the new documents and must not be used in patches.
+
 ### Updating Talos or Kubernetes Version
 
 Versions are pinned in `talos-setup/config.mk` (or override in `talos-setup/config.local.mk`):
@@ -133,7 +135,7 @@ Always deployed:
 - **Traefik** — Ingress controller
 - **MetalLB** — Bare-metal load balancer
 - **External DNS** — Dynamic DNS management
-- **Longhorn** — Distributed block storage
+- **Longhorn** — Distributed block storage (data path `/var/mnt/longhorn`, provisioned by the Talos `UserVolumeConfig` patch; Talos 1.14 workload isolation makes `/var/lib/longhorn` unreachable from pods)
 - **Prometheus, Grafana, Loki, Alloy** — Observability stack
 - **AMD GPU** — GPU workload support
 - **Radeon Exporter** — Prometheus metrics for the AMD GPU

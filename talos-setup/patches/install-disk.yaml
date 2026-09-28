@@ -1,5 +1,8 @@
-machine:
-  install:
-    disk: /dev/sda
+apiVersion: v1alpha1
+kind: UnattendedInstallConfig
+installer:
     image: __INSTALLER_IMAGE__
+provisioning:
+    diskSelector:
+        match: disk.dev_path == "/dev/sda"
     wipe: false

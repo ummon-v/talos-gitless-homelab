@@ -1,14 +1,18 @@
-machine:
-  network:
-    nameservers:
-      - __GATEWAY__
-    interfaces:
-      - interface: enp2s0
-        addresses:
-          - __NODE_IP__/__NODE_PREFIX__
-        routes:
-          - network: 0.0.0.0/0
-            gateway: __GATEWAY__
-  time:
+apiVersion: v1alpha1
+kind: LinkConfig
+name: enp2s0
+addresses:
+    - address: __NODE_IP__/__NODE_PREFIX__
+routes:
+    - gateway: __GATEWAY__
+---
+apiVersion: v1alpha1
+kind: ResolverConfig
+nameservers:
+    - address: __GATEWAY__
+---
+apiVersion: v1alpha1
+kind: TimeSyncConfig
+ntp:
     servers:
-      - pool.ntp.org
+        - pool.ntp.org
