@@ -9,5 +9,5 @@ spec:
   type: OCIArtifactTag
   url: oci://ghcr.io/traefik/helm/traefik
   filter:
-    semver: "39.*"
+    semver: "41.*"
     limit: 1
