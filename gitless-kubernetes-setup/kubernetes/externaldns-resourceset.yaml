@@ -8,6 +8,11 @@ metadata:
     fluxcd.controlplane.io/reconcileEvery: "30m"
     fluxcd.controlplane.io/reconcileTimeout: "5m"
 spec:
+  inputStrategy:
+    name: Permute
+  inputsFrom:
+    - kind: ResourceSetInputProvider
+      name: external-dns-webhook-image
   resources:
     - apiVersion: source.toolkit.fluxcd.io/v1
       kind: HelmRepository
@@ -29,7 +34,7 @@ spec:
         chart:
           spec:
             chart: external-dns
-            version: "1.15.*"
+            version: "1.*"
             sourceRef:
               kind: HelmRepository
               name: external-dns
@@ -45,7 +50,7 @@ spec:
             webhook:
               image:
                 repository: docker.io/hetzner/external-dns-hetzner-webhook
-                tag: v0.3.3
+                tag: << inputs.external_dns_webhook_image.tag >>
               env:
                 - name: HETZNER_TOKEN
                   valueFrom:

@@ -1,0 +1,13 @@
+apiVersion: fluxcd.controlplane.io/v1
+kind: ResourceSetInputProvider
+metadata:
+  name: external-dns-webhook-image
+  namespace: external-dns
+  annotations:
+    fluxcd.controlplane.io/reconcileEvery: "15m"
+spec:
+  type: OCIArtifactTag
+  url: oci://docker.io/hetzner/external-dns-hetzner-webhook
+  filter:
+    semver: "0.*"
+    limit: 1

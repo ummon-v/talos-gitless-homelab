@@ -195,8 +195,18 @@ resource "kubernetes_secret_v1" "hetzner_dns_api_token_externaldns" {
   type = "Opaque"
 }
 
+resource "kubectl_manifest" "externaldns_webhookimage_resourcesetinputprovider" {
+  depends_on = [kubernetes_namespace_v1.external_dns]
+
+  wait      = true
+  yaml_body = file("${path.module}/kubernetes/externaldns-webhookimage-resourcesetinputprovider.yaml")
+}
+
 resource "kubectl_manifest" "externaldns_resourceset" {
-  depends_on = [kubernetes_secret_v1.hetzner_dns_api_token_externaldns]
+  depends_on = [
+    kubernetes_secret_v1.hetzner_dns_api_token_externaldns,
+    kubectl_manifest.externaldns_webhookimage_resourcesetinputprovider,
+  ]
 
   wait = true
   yaml_body = templatefile("${path.module}/kubernetes/externaldns-resourceset.yaml", {
