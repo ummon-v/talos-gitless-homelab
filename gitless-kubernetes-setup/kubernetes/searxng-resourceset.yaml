@@ -1,0 +1,208 @@
+apiVersion: fluxcd.controlplane.io/v1
+kind: ResourceSet
+metadata:
+  name: searxng
+  namespace: searxng
+  annotations:
+    fluxcd.controlplane.io/reconcile: "enabled"
+    fluxcd.controlplane.io/reconcileEvery: "30m"
+    fluxcd.controlplane.io/reconcileTimeout: "5m"
+spec:
+  dependsOn:
+    - apiVersion: fluxcd.controlplane.io/v1
+      kind: ResourceSet
+      name: traefik
+      namespace: traefik
+      ready: true
+  resources:
+    - apiVersion: v1
+      kind: ConfigMap
+      metadata:
+        name: searxng-config
+        namespace: searxng
+      data:
+        settings.yml: |
+          use_default_settings: true
+
+          general:
+            # do not record stats
+            enable_metrics: false
+            donation_url: false
+            contact_url: false
+            privacypolicy_url: false
+
+          search:
+            # never send typed queries to third-party autocomplete backends
+            autocomplete: ""
+            favicon_resolver: ""
+            # HTML UI plus JSON for API/MCP clients
+            formats:
+              - html
+              - json
+
+          server:
+            base_url: ${searxng_url}
+            secret_key: "${searxng_secret_key}"
+            # rate limiting / bot protection (requires the valkey sidecar)
+            limiter: true
+            # private instance: no public-instance features
+            public_instance: false
+            # proxy image results through SearXNG so client IPs are not leaked to image hosts
+            image_proxy: true
+            # POST keeps search queries out of browser history and URLs
+            method: POST
+            http_protocol_version: "1.1"
+
+          valkey:
+            url: valkey://localhost:6379/0
+
+          ui:
+            # a query in the tab title would leak searches into browser history
+            query_in_title: false
+
+          preferences:
+            # lock privacy-relevant settings so they cannot be changed client side
+            lock:
+              - autocomplete
+              - favicon_resolver
+              - image_proxy
+              - method
+              - query_in_title
+        limiter.toml: |
+          [botdetection]
+          # Traefik terminates traffic from the pod network; trust X-Forwarded-For from there
+          trusted_proxies = [
+            '127.0.0.0/8',
+            '::1',
+            '10.244.0.0/16',
+          ]
+
+          [botdetection.ip_lists]
+          # private instance: no need to whitelist searxng.org / searx.space checker IPs
+          pass_searxng_org = false
+    - apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: searxng
+        namespace: searxng
+      spec:
+        replicas: 1
+        strategy:
+          type: Recreate
+        selector:
+          matchLabels:
+            app: searxng
+        template:
+          metadata:
+            labels:
+              app: searxng
+          spec:
+            automountServiceAccountToken: false
+            securityContext:
+              runAsNonRoot: true
+              fsGroup: 977
+              seccompProfile:
+                type: RuntimeDefault
+            containers:
+              - name: searxng
+                image: docker.io/searxng/searxng:2026.11.9-57ff753ad
+                ports:
+                  - name: http
+                    containerPort: 8080
+                    protocol: TCP
+                securityContext:
+                  runAsUser: 977
+                  runAsGroup: 977
+                  allowPrivilegeEscalation: false
+                  readOnlyRootFilesystem: true
+                  capabilities:
+                    drop: ["ALL"]
+                resources:
+                  requests:
+                    cpu: 50m
+                    memory: 512Mi
+                  limits:
+                    memory: 512Mi
+                volumeMounts:
+                  - name: config
+                    mountPath: /etc/searxng
+                    readOnly: true
+                  - name: data
+                    mountPath: /var/cache/searxng
+                  - name: tmp
+                    mountPath: /tmp
+              - name: valkey
+                # in-memory only: limiter state is never persisted to disk
+                image: docker.io/valkey/valkey:9-alpine
+                args: ["valkey-server", "--save", "", "--appendonly", "no"]
+                ports:
+                  - name: valkey
+                    containerPort: 6379
+                    protocol: TCP
+                securityContext:
+                  runAsUser: 999
+                  runAsGroup: 1000
+                  allowPrivilegeEscalation: false
+                  readOnlyRootFilesystem: true
+                  capabilities:
+                    drop: ["ALL"]
+                resources:
+                  requests:
+                    cpu: 25m
+                    memory: 64Mi
+                  limits:
+                    memory: 64Mi
+            volumes:
+              - name: config
+                configMap:
+                  name: searxng-config
+              - name: data
+                emptyDir: {}
+              - name: tmp
+                emptyDir: {}
+    - apiVersion: v1
+      kind: Service
+      metadata:
+        name: searxng
+        namespace: searxng
+      spec:
+        selector:
+          app: searxng
+        ports:
+          - name: http
+            port: 80
+            targetPort: http
+            protocol: TCP
+    - apiVersion: networking.k8s.io/v1
+      kind: Ingress
+      metadata:
+        name: searxng
+        namespace: searxng
+        annotations:
+          traefik.ingress.kubernetes.io/router.middlewares: searxng-redirect-https@kubernetescrd
+      spec:
+        ingressClassName: traefik
+        rules:
+          - host: "${searxng_host}"
+            http:
+              paths:
+                - path: /
+                  pathType: Prefix
+                  backend:
+                    service:
+                      name: searxng
+                      port:
+                        number: 80
+        tls:
+          - hosts:
+              - "${searxng_host}"
+            secretName: wildcard-tls
+    - apiVersion: traefik.io/v1alpha1
+      kind: Middleware
+      metadata:
+        name: redirect-https
+        namespace: searxng
+      spec:
+        redirectScheme:
+          scheme: https
+          permanent: true

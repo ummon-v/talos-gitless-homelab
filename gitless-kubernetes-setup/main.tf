@@ -266,7 +266,7 @@ resource "kubernetes_namespace_v1" "longhorn_system" {
 resource "kubectl_manifest" "longhorn_resourceset" {
   depends_on = [kubernetes_namespace_v1.longhorn_system]
 
-  wait = true
+  wait      = true
   yaml_body = file("${path.module}/kubernetes/longhorn-resourceset.yaml")
 }
 
@@ -377,6 +377,33 @@ resource "kubectl_manifest" "evcc_resourceset" {
     basedomain            = var.basedomain
     evcc_config           = var.evcc_config
     evcc_load_balancer_ip = var.evcc_load_balancer_ip
+  })
+}
+
+# --- SearXNG ---
+
+resource "kubernetes_namespace_v1" "searxng" {
+  count      = var.enable_searxng ? 1 : 0
+  depends_on = [helm_release.flux_instance]
+
+  metadata {
+    name = "searxng"
+  }
+
+  lifecycle {
+    ignore_changes = [metadata]
+  }
+}
+
+resource "kubectl_manifest" "searxng_resourceset" {
+  count      = var.enable_searxng ? 1 : 0
+  depends_on = [kubernetes_namespace_v1.searxng]
+
+  wait = true
+  yaml_body = templatefile("${path.module}/kubernetes/searxng-resourceset.yaml", {
+    searxng_url        = var.searxng_url
+    searxng_host       = regex("^(?:https?://)?([^/]+)", var.searxng_url)[0]
+    searxng_secret_key = var.searxng_secret_key
   })
 }
 

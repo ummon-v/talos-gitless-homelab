@@ -57,6 +57,24 @@ variable "enable_pihole" {
   default     = false
 }
 
+variable "enable_searxng" {
+  type        = bool
+  description = "Whether to deploy SearXNG"
+  default     = false
+}
+
+variable "searxng_url" {
+  type        = string
+  description = "Full URL where SearXNG is served, scheme and host only, no path or port (ingress host and base_url)"
+  default     = "https://searxng.domain.example"
+}
+
+variable "searxng_secret_key" {
+  type        = string
+  description = "SearXNG secret key used for session and CSRF token signing"
+  sensitive   = true
+}
+
 variable "pihole_password" {
   type        = string
   description = "Pi-hole admin password"

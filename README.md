@@ -145,6 +145,7 @@ Optional (toggle via Terraform variables, all default `false`):
 - **Pi-hole** — DNS-level ad blocking — `enable_pihole`
 - **Jellyfin** — Media server — `enable_jellyfin`
 - **EVCC** — EV charging controller — `enable_evcc`
+- **SearXNG** — Privacy-focused metasearch engine — `enable_searxng` (URL via `searxng_url`, deployed with maximum-privacy settings: no autocomplete, image proxy, POST queries, HTML+JSON formats for MCP/API use, limiter with an in-memory valkey sidecar, no persistence)
 
 ### TLS Certificates
 
@@ -172,8 +173,10 @@ Common Terraform variables (see `gitless-kubernetes-setup/variables.tf` for the 
 | `pihole_unbound_extra_config` | Extra unbound configuration for Pi-hole | `""` |
 | `enable_jellyfin` | Deploy Jellyfin | `false` |
 | `enable_evcc` | Deploy EVCC | `false` |
+| `enable_searxng` | Deploy SearXNG | `false` |
+| `searxng_url` | Full URL where SearXNG is served | `https://searxng.domain.example` |
 
-The `basedomain` and `acme_email` defaults are placeholders — override them via tfvars with your actual domain and email. Sensitive values (`pihole_password`, `hetzner_dns_api_token`, `evcc_config`, `grafana_password`) must also be supplied via tfvars.
+The `basedomain` and `acme_email` defaults are placeholders — override them via tfvars with your actual domain and email. Sensitive values (`pihole_password`, `hetzner_dns_api_token`, `evcc_config`, `grafana_password`, `searxng_secret_key`) must also be supplied via tfvars.
 
 ## License
 
