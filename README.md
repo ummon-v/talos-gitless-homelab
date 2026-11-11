@@ -145,7 +145,7 @@ Optional (toggle via Terraform variables, all default `false`):
 - **Pi-hole** — DNS-level ad blocking — `enable_pihole`
 - **Jellyfin** — Media server — `enable_jellyfin`
 - **EVCC** — EV charging controller — `enable_evcc`
-- **SearXNG** — Privacy-focused metasearch engine — `enable_searxng` (URL via `searxng_url`, deployed with maximum-privacy settings: no autocomplete, image proxy, POST queries, HTML+JSON formats for MCP/API use, limiter with an in-memory valkey sidecar, no persistence)
+- **SearXNG** — Privacy-focused metasearch engine — `enable_searxng` (URL via `searxng_url`, deployed with maximum-privacy settings: no autocomplete, image proxy, POST queries, HTML+JSON formats for MCP/API use, limiter disabled, no persistence)
 
 ### TLS Certificates
 
