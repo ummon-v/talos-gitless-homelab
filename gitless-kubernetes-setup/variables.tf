@@ -63,6 +63,12 @@ variable "enable_searxng" {
   default     = false
 }
 
+variable "enable_homeassistant" {
+  type        = bool
+  description = "Whether to deploy Home Assistant"
+  default     = false
+}
+
 variable "searxng_url" {
   type        = string
   description = "Full URL where SearXNG is served, scheme and host only, no path or port (ingress host and base_url)"

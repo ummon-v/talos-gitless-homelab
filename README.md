@@ -146,6 +146,7 @@ Optional (toggle via Terraform variables, all default `false`):
 - **Jellyfin** — Media server — `enable_jellyfin`
 - **EVCC** — EV charging controller — `enable_evcc`
 - **SearXNG** — Privacy-focused metasearch engine — `enable_searxng` (URL via `searxng_url`, deployed with maximum-privacy settings: no autocomplete, image proxy, POST queries, HTML+JSON formats for MCP/API use, limiter disabled, no persistence)
+- **Home Assistant** — Home automation hub — `enable_homeassistant` (no official Helm chart exists; deployed via the auto-updated community chart `pajikos/home-assistant-helm-chart`, which tracks the official `ghcr.io/home-assistant/home-assistant` image)
 
 ### TLS Certificates
 
@@ -175,6 +176,7 @@ Common Terraform variables (see `gitless-kubernetes-setup/variables.tf` for the 
 | `enable_evcc` | Deploy EVCC | `false` |
 | `enable_searxng` | Deploy SearXNG | `false` |
 | `searxng_url` | Full URL where SearXNG is served | `https://searxng.domain.example` |
+| `enable_homeassistant` | Deploy Home Assistant | `false` |
 
 The `basedomain` and `acme_email` defaults are placeholders — override them via tfvars with your actual domain and email. Sensitive values (`pihole_password`, `hetzner_dns_api_token`, `evcc_config`, `grafana_password`, `searxng_secret_key`) must also be supplied via tfvars.
 

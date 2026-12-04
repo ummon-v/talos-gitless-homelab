@@ -407,6 +407,31 @@ resource "kubectl_manifest" "searxng_resourceset" {
   })
 }
 
+# --- Home Assistant ---
+
+resource "kubernetes_namespace_v1" "homeassistant" {
+  count      = var.enable_homeassistant ? 1 : 0
+  depends_on = [helm_release.flux_instance]
+
+  metadata {
+    name = "homeassistant"
+  }
+
+  lifecycle {
+    ignore_changes = [metadata]
+  }
+}
+
+resource "kubectl_manifest" "homeassistant_resourceset" {
+  count      = var.enable_homeassistant ? 1 : 0
+  depends_on = [kubernetes_namespace_v1.homeassistant]
+
+  wait = true
+  yaml_body = templatefile("${path.module}/kubernetes/homeassistant-resourceset.yaml", {
+    basedomain = var.basedomain
+  })
+}
+
 # --- Observability ---
 
 resource "kubernetes_namespace_v1" "observability" {

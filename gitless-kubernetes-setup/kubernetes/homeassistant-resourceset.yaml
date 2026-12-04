@@ -1,0 +1,82 @@
+apiVersion: fluxcd.controlplane.io/v1
+kind: ResourceSet
+metadata:
+  name: homeassistant
+  namespace: homeassistant
+  annotations:
+    fluxcd.controlplane.io/reconcile: "enabled"
+    fluxcd.controlplane.io/reconcileEvery: "30m"
+    fluxcd.controlplane.io/reconcileTimeout: "5m"
+spec:
+  dependsOn:
+    - apiVersion: fluxcd.controlplane.io/v1
+      kind: ResourceSet
+      name: traefik
+      namespace: traefik
+      ready: true
+    - apiVersion: fluxcd.controlplane.io/v1
+      kind: ResourceSet
+      name: longhorn
+      namespace: longhorn-system
+      ready: true
+  resources:
+    - apiVersion: source.toolkit.fluxcd.io/v1
+      kind: HelmRepository
+      metadata:
+        name: homeassistant
+        namespace: homeassistant
+      spec:
+        interval: 10m
+        url: https://pajikos.github.io/home-assistant-helm-chart/
+    - apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      metadata:
+        name: homeassistant
+        namespace: homeassistant
+      spec:
+        interval: 30m
+        timeout: 20m
+        releaseName: homeassistant
+        chart:
+          spec:
+            chart: home-assistant
+            version: "0.3.*"
+            sourceRef:
+              kind: HelmRepository
+              name: homeassistant
+        values:
+          ingress:
+            enabled: true
+            className: traefik
+            annotations:
+              traefik.ingress.kubernetes.io/router.middlewares: homeassistant-redirect-https@kubernetescrd
+            hosts:
+              - host: homeassistant.${basedomain}
+                paths:
+                  - path: /
+                    pathType: Prefix
+            tls:
+              - hosts:
+                  - homeassistant.${basedomain}
+                secretName: wildcard-tls
+          configuration:
+            enabled: true
+          persistence:
+            enabled: true
+            storageClass: longhorn
+            size: 10Gi
+          resources:
+            requests:
+              cpu: 10m
+              memory: 2Gi
+            limits:
+              memory: 2Gi
+    - apiVersion: traefik.io/v1alpha1
+      kind: Middleware
+      metadata:
+        name: redirect-https
+        namespace: homeassistant
+      spec:
+        redirectScheme:
+          scheme: https
+          permanent: true
