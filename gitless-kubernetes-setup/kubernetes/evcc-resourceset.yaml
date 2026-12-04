@@ -92,7 +92,7 @@ spec:
             limits:
               memory: 256Mi
             requests:
-              cpu: 100m
+              cpu: 10m
               memory: 256Mi
           persistence:
             enabled: true

@@ -38,7 +38,7 @@ spec:
                   limits:
                     memory: 64Mi
                   requests:
-                    cpu: 100m
+                    cpu: 10m
                     memory: 32Mi
                 volumeMounts:
                   - name: dp
