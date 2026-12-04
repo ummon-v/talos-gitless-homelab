@@ -47,14 +47,14 @@ spec:
           longhornManager:
             resources:
               requests:
-                cpu: 100m
+                cpu: 10m
                 memory: 256Mi
               limits:
                 memory: 256Mi
           longhornDriver:
             resources:
               requests:
-                cpu: 100m
+                cpu: 10m
                 memory: 64Mi
               limits:
                 memory: 64Mi

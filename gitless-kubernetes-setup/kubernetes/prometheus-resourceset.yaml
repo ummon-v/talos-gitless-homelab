@@ -32,8 +32,12 @@ spec:
         interval: 30m
         timeout: 20m
         releaseName: prometheus
-        remediation:
-          retries: 5
+        install:
+          remediation:
+            retries: 5
+        upgrade:
+          remediation:
+            retries: 5
         chart:
           spec:
             chart: prometheus
@@ -46,7 +50,7 @@ spec:
             retention: 7d
             resources:
               requests:
-                cpu: 100m
+                cpu: 10m
                 memory: 256Mi
               limits:
                 memory: 512Mi
