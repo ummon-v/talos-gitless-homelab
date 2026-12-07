@@ -65,6 +65,10 @@ spec:
             enabled: true
             storageClass: longhorn
             size: 10Gi
+          # Required for mDNS-based discovery (HomeKit, ESPHome, etc.): pod must
+          # share the node network to see LAN multicast.
+          hostNetwork: true
+          dnsPolicy: ClusterFirstWithHostNet
           resources:
             requests:
               cpu: 10m
