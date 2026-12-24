@@ -32,7 +32,7 @@ spec:
         namespace: << inputs.evcc_chart.provider.namespace >>
       spec:
         interval: 10m
-        url: oci://ghcr.io/ummon-v/helm-charts/evcc
+        url: oci://ghcr.io/ummon-v/charts/evcc
         layerSelector:
           mediaType: "application/vnd.cncf.helm.chart.content.v1.tar+gzip"
           operation: copy
