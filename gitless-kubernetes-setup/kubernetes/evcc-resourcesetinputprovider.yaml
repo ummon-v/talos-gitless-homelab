@@ -7,7 +7,7 @@ metadata:
     fluxcd.controlplane.io/reconcileEvery: "15m"
 spec:
   type: OCIArtifactTag
-  url: oci://codeberg.org/ummon/helm-charts/evcc
+  url: oci://ghcr.io/ummon-v/charts/evcc
   filter:
     semver: "1.*"
     limit: 1
