@@ -13,7 +13,7 @@ The setup is split into two phases:
 
 ### Prerequisites
 
-- [talosctl](https://www.talos.dev/v1.14/introduction/getting-started/) installed
+- [talosctl](https://www.talos.dev/v1.15/introduction/getting-started/) installed
 - Network connectivity to the node
 
 ### Configuration
